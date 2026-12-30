@@ -49,6 +49,10 @@
   .stage-content { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.9rem, 2.5vh, 1.6rem); padding: 1rem 1rem 1.75rem; text-align: center; }
   .flash { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fffbe8; animation: flash 0.55s ease-out forwards; }
 
+  .odds-area { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; min-height: 6.6rem; }
+  .odds-toggle { min-height: 40px; padding: 0 1rem; font-size: 0.95rem; font-weight: 600; border: 1px solid rgb(243 240 228 / 0.4); border-radius: 6px; }
+  .odds-toggle:hover { border-color: var(--color-flag); color: var(--color-flag); }
+  .odds[hidden] { display: none; }
   .odds { display: flex; gap: clamp(0.7rem, 3vw, 2rem); }
   .odds dt { font-size: 0.875rem; color: rgb(243 240 228 / 0.8); }
   .odds dd { font-size: 1.6rem; color: var(--rarity); }
@@ -75,8 +79,8 @@
   .pack-title i { font-style: normal; color: #b3261e; }
   .pack-sub { font-size: 9cqw; }
   .pack-shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, #fff9 50%, transparent 60%) 200% 0 / 250% 100% no-repeat; animation: shine 4.5s ease-in-out infinite; }
-  .pack-seam { position: absolute; left: 0; height: 5px; margin-top: -2px; border-radius: 9px; background: #fff; box-shadow: 0 0 10px 3px currentColor, 0 0 34px 10px currentColor; }
-  .pack-beam { position: absolute; left: -6%; right: -6%; bottom: 85%; height: 75%; background: radial-gradient(ellipse 50% 100% at 50% 100%, currentColor, color-mix(in srgb, currentColor 35%, transparent) 45%, transparent); }
+  .pack-seam { color: #fff; position: absolute; left: 0; height: 5px; margin-top: -2px; border-radius: 9px; background: #fff; box-shadow: 0 0 10px 3px currentColor, 0 0 34px 10px currentColor; }
+  .pack-beam { color: #fff; position: absolute; left: -6%; right: -6%; bottom: 85%; height: 75%; background: radial-gradient(ellipse 50% 100% at 50% 100%, currentColor, color-mix(in srgb, currentColor 35%, transparent) 45%, transparent); }
 
   /* ---------- Cards. All type is sized in cqw, so a card looks identical at any width. ---------- */
   .card { position: relative; width: 100%; aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 5% / 3.6%; }
@@ -116,7 +120,7 @@
   [data-active] .card-glare { opacity: 1; }
   .card-common .card-glare { display: none; }
 
-  .card-back { background: var(--color-flag); padding: 3.5%; box-shadow: 0 0 30px 2px var(--rarity), 0 4px 14px #0008; }
+  .card-back { background: #cfd3c8; padding: 3.5%; box-shadow: 0 4px 14px #0008; }
   .card-back-inner { height: 100%; display: grid; place-items: center; border-radius: 3% / 2.2%; color: var(--color-flag); font-size: 40cqw; background: repeating-linear-gradient(115deg, #0c1f18 0 5cqw, #103024 5cqw 10cqw); }
   .card-back-inner i { font-style: normal; font-size: 0.6em; color: var(--color-chalk); }
 
@@ -124,14 +128,20 @@
   .tilt-inner { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.18s ease-out; }
 
   /* ---------- Reveal ---------- */
-  .deck { position: relative; width: min(310px, 68vw, 37dvh); aspect-ratio: 5 / 7; perspective: 1200px; cursor: pointer; margin-bottom: 1.5rem; }
-  .deck-card, .flip { position: absolute; inset: 0; }
-  .flip { transform-style: preserve-3d; }
+  .row { display: flex; justify-content: center; gap: clamp(6px, 1.6vw, 1.4rem); width: 100%; max-width: 1150px; }
+  .row li { flex: 1; min-width: 0; max-width: min(210px, 40dvh); }
+  .slot { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; perspective: 1000px; border-radius: 5% / 3.6%; transition: transform 0.18s, box-shadow 0.18s; -webkit-tap-highlight-color: transparent; }
+  .slot:focus-visible, .slot:active { outline: none; box-shadow: 0 0 0 4px var(--color-night), 0 0 0 8px var(--rarity), 0 0 38px 8px var(--rarity); }
+  @media (hover: hover) {
+    [data-hints] .slot:hover { transform: translateY(-8px); box-shadow: 0 0 0 4px var(--color-night), 0 0 0 8px var(--rarity), 0 0 38px 8px var(--rarity); }
+  }
+  .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
   .flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .flip-back { transform: rotateY(180deg); }
-  .tag { position: absolute; top: -0.7rem; right: -0.7rem; padding: 0.3rem 0.6rem; font-size: 1.35rem; color: var(--color-night); background: var(--color-flag); transform: rotate(6deg); }
-  .tray { display: flex; gap: 0.5rem; }
-  .tray li { width: min(58px, 14vw, 8dvh); aspect-ratio: 5 / 7; border-radius: 4px; background: #f3f0e414; }
+  .slot-note { display: block; min-height: 1.5em; margin-top: 0.9rem; font-weight: 600; }
+  @media (max-width: 639px) {
+    .slot-note { margin-top: 0.5rem; font-size: 0.875rem; }
+  }
 
   .walkout { position: absolute; inset: 0; z-index: 50; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: #030605f5; cursor: pointer; }
   .walkout > :not(.walkout-lights) { grid-area: 1 / 1; position: relative; }
@@ -141,9 +151,6 @@
   .walkout-team small { font-size: 0.4em; color: var(--rarity); }
   .walkout-mark { width: 1.3em; margin-bottom: 0.15em; color: var(--rarity); }
   .walkout-skip { align-self: end; padding-bottom: 1.5rem; color: rgb(243 240 228 / 0.75); }
-
-  .summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(0.6rem, 2vw, 1.5rem); width: 100%; max-width: 1150px; }
-  .summary li { width: min(200px, 28vw); display: flex; flex-direction: column; gap: 0.6rem; font-weight: 600; }
 
   /* ---------- Collection ---------- */
   .progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 1rem; border: 0; border-radius: 8px; overflow: hidden; background: #f3f0e41f; }

@@ -1,6 +1,6 @@
 import { PLAYERS, type Player } from './players'
 
-/** Lowest to highest. Order matters: it drives reveal order and the pack's light colour. */
+/** Lowest to highest. Order matters: rarityRank compares positions in this list. */
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const
 export type Rarity = (typeof RARITIES)[number]
 

@@ -88,9 +88,9 @@ export function PlayerCard({ card }: { card: Card }) {
   )
 }
 
-export function CardBack({ glow }: { glow?: string }) {
+export function CardBack() {
   return (
-    <div className="card card-back" style={{ '--rarity': glow ?? 'transparent' } as CSSProperties} aria-hidden="true">
+    <div className="card card-back" aria-hidden="true">
       <div className="card-back-inner display">
         <span>4<i>&amp;</i>F</span>
       </div>

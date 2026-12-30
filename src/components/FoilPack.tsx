@@ -32,7 +32,7 @@ function Wrapper({ clip }: { clip: string }) {
 }
 
 /** Sealed pack. Drag across the top to tear it, or tap / press Enter to have it torn for you. */
-export function FoilPack({ color, onOpened }: { color: string; onOpened: () => void }) {
+export function FoilPack({ onOpened }: { onOpened: () => void }) {
   const reduced = useReducedMotion()
   const root = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
@@ -49,8 +49,6 @@ export function FoilPack({ color, onOpened }: { color: string; onOpened: () => v
   const seamWidth = useTransform(tear, (t) => `${t * 100}%`)
   const seamGlow = useTransform(tear, [0, 0.04], [0, 1])
   const beam = useTransform(tear, [0, 0.25, 1], [0, 0.35, 1])
-  // The light starts white and only gives away the best card's rarity late in the tear.
-  const light = useTransform(tear, [0, 0.45, 0.85], ['#ffffff', '#ffffff', color])
 
   useMotionValueEvent(tear, 'change', (t) => {
     if (done.current) return
@@ -127,9 +125,9 @@ export function FoilPack({ color, onOpened }: { color: string; onOpened: () => v
     >
       <div className={tearing ? '' : 'pack-float'}>
         <motion.div className="pack-shake" style={{ x: shakeX, rotate: shakeR }}>
-          <motion.div className="pack-beam" style={{ opacity: beam, color: light }} />
+          <motion.div className="pack-beam" style={{ opacity: beam }} />
           <Wrapper clip={BODY_CLIP} />
-          <motion.div className="pack-seam" style={{ top: `${SEAM}%`, width: seamWidth, opacity: seamGlow, color: light }} />
+          <motion.div className="pack-seam" style={{ top: `${SEAM}%`, width: seamWidth, opacity: seamGlow }} />
           <motion.div className="pack-strip" style={{ rotate: stripRotate, y: stripY, transformOrigin: `100% ${SEAM}%` }}>
             <Wrapper clip={TOP_CLIP} />
           </motion.div>

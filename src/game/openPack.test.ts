@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARDS, RARITIES, RARITY_INFO, rarityRank, type Rarity } from '../data/cards'
+import { CARDS, RARITIES, RARITY_INFO, type Rarity } from '../data/cards'
 import { PLAYERS } from '../data/players'
 import { openPack, PACK_SIZE, rollRarity } from './openPack'
 
@@ -36,13 +36,11 @@ describe('openPack', () => {
       expect(Math.abs(actual - odds) / odds, r).toBeLessThan(0.05)
     }
   })
-  it('returns a full pack sorted worst to best, with no needless repeats', () => {
+  it('returns a full pack with no needless repeats', () => {
     const rng = seeded(7)
     for (let i = 0; i < 2_000; i++) {
       const pack = openPack(rng)
       expect(pack).toHaveLength(PACK_SIZE)
-      const ranks = pack.map((c) => rarityRank(c.rarity))
-      expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
       for (const r of RARITIES) {
         const got = pack.filter((c) => c.rarity === r)
         const pool = CARDS.filter((c) => c.rarity === r).length
@@ -50,10 +48,15 @@ describe('openPack', () => {
       }
     }
   })
-  it('honours a guaranteed rarity', () => {
+  it('honours a guaranteed rarity, in any slot', () => {
     const rng = seeded(1)
-    for (let i = 0; i < 200; i++)
-      expect(openPack(rng, 'legendary').at(-1)?.rarity).toBe('legendary')
+    const slots = new Set<number>()
+    for (let i = 0; i < 200; i++) {
+      const slot = openPack(rng, 'legendary').findIndex((c) => c.rarity === 'legendary')
+      expect(slot).toBeGreaterThanOrEqual(0)
+      slots.add(slot)
+    }
+    expect(slots.size).toBe(PACK_SIZE)
   })
   it('handles both ends of the random range', () => {
     expect(rollRarity(() => 0)).toBe('common')
