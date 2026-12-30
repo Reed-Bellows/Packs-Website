@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { CARDS, RARITIES, RARITY_INFO, type Card } from '../data/cards'
-import { SETS } from '../data/sets'
+import { SET_IDS, SETS } from '../data/sets'
 import { SELL_VALUE, spares, type Save } from '../game/economy'
 import { sound } from '../lib/sound'
 import { Coins } from './Coins'
@@ -22,7 +22,7 @@ export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) 
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-20 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="display text-5xl">{SETS['series-one'].name}</h2>
+          <h2 className="display text-5xl">Your cards</h2>
           <p className="text-chalk/75">{found} of {CARDS.length} cards collected</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -36,43 +36,54 @@ export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) 
       </div>
       <progress className="progress" value={found} max={CARDS.length} aria-label="Collection progress" />
 
-      {[...RARITIES].reverse().map((rarity) => {
-        const cards = CARDS.filter((c) => c.rarity === rarity).sort((a, b) => b.overall - a.overall)
+      {SET_IDS.map((set) => {
+        const inSet = CARDS.filter((c) => c.set === set)
         return (
-          <section key={rarity} className="mt-10" style={{ '--rarity': RARITY_INFO[rarity].color } as CSSProperties}>
-            <h3 className="display mb-3 text-2xl" style={{ color: 'var(--rarity)' }}>
-              {RARITY_INFO[rarity].label}{' '}
-              <span className="text-chalk/65">{cards.filter((c) => owned[c.id]).length}/{cards.length}</span>
+          <section key={set} className="mt-12">
+            <h3 className="display text-4xl">
+              {SETS[set].name}{' '}
+              <span className="text-chalk/65">{inSet.filter((c) => owned[c.id]).length}/{inSet.length}</span>
             </h3>
-            <ul className="collection">
-              {cards.map((card) => (
-                <li key={card.id}>
-                  {owned[card.id] ? (
-                    <>
-                      <Tilt><PlayerCard card={card} /></Tilt>
-                      {owned[card.id] > 1 && (
-                        <>
-                          <span className="count display">×{owned[card.id]}</span>
-                          <button
-                            type="button"
-                            className="btn-small sell"
-                            aria-label={`Sell one spare ${card.player.first} ${card.player.last} for ${SELL_VALUE[rarity]} coins`}
-                            onClick={() => { onSell(card); sound.coins() }}
-                          >
-                            Sell 1 <Coins amount={SELL_VALUE[rarity]} />
-                          </button>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <div className="missing display">
-                      <span className="sr-only">Not collected: </span>{card.player.position}
-                      <small>{card.edition}</small>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {[...RARITIES].reverse().map((rarity) => {
+              const cards = inSet.filter((c) => c.rarity === rarity).sort((a, b) => b.overall - a.overall)
+              return (
+                <section key={rarity} className="mt-8" style={{ '--rarity': RARITY_INFO[rarity].color } as CSSProperties}>
+                  <h4 className="display mb-3 text-2xl" style={{ color: 'var(--rarity)' }}>
+                    {RARITY_INFO[rarity].label}{' '}
+                    <span className="text-chalk/65">{cards.filter((c) => owned[c.id]).length}/{cards.length}</span>
+                  </h4>
+                  <ul className="collection">
+                    {cards.map((card) => (
+                      <li key={card.id}>
+                        {owned[card.id] ? (
+                          <>
+                            <Tilt><PlayerCard card={card} /></Tilt>
+                            {owned[card.id] > 1 && (
+                              <>
+                                <span className="count display">×{owned[card.id]}</span>
+                                <button
+                                  type="button"
+                                  className="btn-small sell"
+                                  aria-label={`Sell one spare ${card.player.first} ${card.player.last} for ${SELL_VALUE[rarity]} coins`}
+                                  onClick={() => { onSell(card); sound.coins() }}
+                                >
+                                  Sell 1 <Coins amount={SELL_VALUE[rarity]} />
+                                </button>
+                              </>
+                            )}
+                          </>
+                        ) : (
+                          <div className="missing display">
+                            <span className="sr-only">Not collected: </span>{card.player.position}
+                            <small>{card.edition}</small>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
           </section>
         )
       })}

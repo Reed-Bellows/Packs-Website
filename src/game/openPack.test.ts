@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CARDS, RARITIES, RARITY_INFO, type Rarity } from '../data/cards'
 import { PLAYERS } from '../data/players'
+import { SET_IDS } from '../data/sets'
 import { openPack, PACK_SIZE, rollRarity } from './openPack'
 
 /** Seeded generator (mulberry32) so the simulation gives the same result every run. */
@@ -21,9 +22,30 @@ describe('data', () => {
     expect(new Set(PLAYERS.map((p) => p.id)).size).toBe(PLAYERS.length)
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length)
     // Ids are saved in browsers, so shipped ones must keep working.
-    for (const id of ['crowhurst-base', 'bramblett-playoff-hero', 'ferro-breakout'])
-      expect(CARDS.some((c) => c.id === id), id).toBe(true)
+    const shipped = [
+      ...(
+        'crowhurst okonma vandersloot bramblett quillfeather dunmarrow lachance sato pettibone ferro ' +
+        'halvorsen tuiasina grubb stonebridge mbeki rourke ashdown delacroix winterbourne pickering'
+      ).split(' ').map((id) => `${id}-base`),
+      'bramblett-playoff-hero', 'rourke-playoff-hero', 'quillfeather-breakout', 'ferro-breakout',
+    ]
+    for (const id of shipped) expect(CARDS.some((c) => c.id === id), id).toBe(true)
     for (const r of RARITIES) expect(CARDS.some((c) => c.rarity === r)).toBe(true)
+  })
+})
+
+describe('roster', () => {
+  it('has no shared jersey numbers on a team', () => {
+    const jerseys = PLAYERS.map((p) => `${p.team} ${p.number}`)
+    expect(jerseys.filter((j, i) => jerseys.indexOf(j) !== i)).toEqual([])
+  })
+  it('has at least three players at every lineup position', () => {
+    for (const pos of ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S'])
+      expect(PLAYERS.filter((p) => p.position === pos).length, pos).toBeGreaterThanOrEqual(3)
+  })
+  it('has every rarity in every set', () => {
+    for (const set of SET_IDS)
+      for (const r of RARITIES) expect(CARDS.some((c) => c.set === set && c.rarity === r), `${set} ${r}`).toBe(true)
   })
 })
 
@@ -55,7 +77,8 @@ describe('openPack', () => {
     const rng = seeded(1)
     const slots = new Set<number>()
     for (let i = 0; i < 200; i++) {
-      const slot = openPack(rng, 'legendary').findIndex((c) => c.rarity === 'legendary')
+      const slot = openPack(rng, { rarity: 'legendary', set: 'frozen-field' })
+        .findIndex((c) => c.rarity === 'legendary' && c.set === 'frozen-field')
       expect(slot).toBeGreaterThanOrEqual(0)
       slots.add(slot)
     }

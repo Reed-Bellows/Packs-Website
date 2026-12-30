@@ -75,6 +75,8 @@
   .odds dd { font-size: 1.6rem; color: var(--rarity); }
 
   .dev-tools { position: absolute; right: 0.75rem; bottom: 0.75rem; font-size: 0.8rem; background: #000a; padding: 0.4rem 0.6rem; border-radius: 6px; }
+  .dev-tools { display: flex; gap: 0.75rem; }
+  .dev-tools button { font-weight: 600; color: var(--color-flag); }
   .dev-tools select { background: #1b2622; padding: 0.2rem; border-radius: 4px; }
 
   /* ---------- Pack ---------- */
@@ -182,8 +184,45 @@
   .overcharge canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .row li .slot { transition: transform 0.18s, box-shadow 0.18s, opacity 0.3s; }
   [data-charge='building'] li:not([data-big]) .slot { opacity: 0.3; }
-  [data-charge='building'] [data-big] .slot { animation: charge 2.6s ease-in both, shake 0.13s linear infinite; }
+  [data-charge='building'][data-effect='series-one'] [data-big] .slot { animation: charge 2.6s ease-in both, shake 0.13s linear infinite; }
   [data-charge='released'] li:not([data-big]) .slot { animation: nudge 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }
+
+  /* ---------- Frozen Field: cards ---------- */
+  .card[data-set='frozen-field'] .card-art { background: radial-gradient(circle at 50% 42%, #eefaff 0, color-mix(in srgb, var(--team) 42%, #8fd0ee) 46%, color-mix(in srgb, var(--team) 50%, #0b2a44)); }
+  .card[data-set='frozen-field'] .card-art::after { content: ''; position: absolute; inset: 0; background:
+    radial-gradient(circle at 12% 34%, #fff 0 0.9cqw, transparent 1.3cqw), radial-gradient(circle at 84% 40%, #fff 0 1.1cqw, transparent 1.5cqw),
+    radial-gradient(circle at 22% 62%, #fff 0 0.7cqw, transparent 1.1cqw), radial-gradient(circle at 90% 66%, #fff 0 0.8cqw, transparent 1.2cqw),
+    radial-gradient(circle at 48% 9%, #fff 0 0.9cqw, transparent 1.3cqw), radial-gradient(circle at 66% 22%, #fff 0 0.7cqw, transparent 1.1cqw),
+    radial-gradient(ellipse 62% 66% at 50% 46%, transparent 62%, rgb(222 244 255 / 0.72) 118%); }
+  .card[data-set='frozen-field'] .card-plate { background: #0a1c2c; border-top-color: #f2fbff; }
+  .card[data-set='frozen-field'] .card-plate::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 5cqw; background:
+    radial-gradient(ellipse 17% 100% at 6% 100%, #f2fbff 97%, transparent), radial-gradient(ellipse 15% 62% at 27% 100%, #f2fbff 97%, transparent),
+    radial-gradient(ellipse 18% 88% at 48% 100%, #f2fbff 97%, transparent), radial-gradient(ellipse 14% 55% at 69% 100%, #f2fbff 97%, transparent),
+    radial-gradient(ellipse 20% 100% at 92% 100%, #f2fbff 97%, transparent); }
+  .card-back[data-set='frozen-field'] { background: #dff4ff; }
+  .card-back[data-set='frozen-field'] .card-back-inner { color: #bfeaff; background: repeating-linear-gradient(115deg, #0f3049 0 5cqw, #17425f 5cqw 10cqw); }
+  .embers[data-set='frozen-field'] i { background: #fff; box-shadow: 0 0 8px 2px #9fdcff; animation-name: flurry; }
+
+  /* ---------- Frozen Field: Deep freeze (Epic) ---------- */
+  .deep-freeze { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #03141fe0 calc(var(--r) * 2.6)); animation: overcharge-dim 3.2s linear both; }
+  .deep-freeze canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  [data-charge='building'][data-effect='frozen-field'] [data-big] .slot { animation: jolt 2.6s linear both; }
+
+  /* ---------- Frozen Field: Whiteout (Legendary). Shares its text layout with the walkout. ---------- */
+  .whiteout .walkout-scene { background: linear-gradient(#03101f, #0b3350 62%, #1c5f82); }
+  .whiteout-aurora { inset: 0 -10% 40%; }
+  .whiteout-aurora i { position: absolute; inset: 0; background: radial-gradient(ellipse 45% 38% at 28% 42%, rgb(90 240 190 / 0.5), transparent), radial-gradient(ellipse 40% 30% at 70% 30%, rgb(90 170 255 / 0.5), transparent); animation: smoke 6s ease-in-out infinite alternate; }
+  .whiteout-aurora i:nth-child(2) { scale: -1 1; opacity: 0.6; animation-duration: 8s; }
+  .whiteout-posts { left: 50%; bottom: 14%; width: min(120vw, 98vh); translate: -50% 0; opacity: 0.75; }
+  .whiteout-ground { left: -15%; right: -15%; bottom: -22%; height: 42%; border-radius: 50% 50% 0 0; background: linear-gradient(#f4fcff, #a8d8ee 60%); }
+  .whiteout-drift { bottom: -7%; height: 17%; background: linear-gradient(#fff, #d3eefa); }
+  .whiteout .walkout-pos { top: 6%; font-size: min(46vw, 36vh); color: transparent; background: linear-gradient(#fff 12%, #a9e4ff 50%, #4fb0e2); background-clip: text; -webkit-background-clip: text; }
+  .whiteout .walkout-team { z-index: 3; bottom: 6.5%; font-size: min(14vw, 12vh); }
+  .whiteout .walkout-skip { z-index: 3; color: #0b2a3d; font-weight: 600; }
+  .whiteout-player { left: 50%; bottom: 5%; width: min(78vw, 52vh); translate: -50% 0; filter: drop-shadow(0 0 18px rgb(190 236 255 / 0.8)); animation: emerge 0.9s ease-out calc(var(--at) - 500ms) both; }
+  .whiteout-fog { inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 32%, rgb(176 216 236 / 0.35), rgb(205 232 245 / 0.96)); animation: clear-off 0.9s ease-in-out var(--at) both; }
+  .whiteout-snow { inset: 0; width: 100%; height: 100%; }
+  .whiteout .walkout-flash { background: radial-gradient(circle, #fff, #a9e4ff); }
 
   /* ---------- Series One: Stadium walkout (Legendary) ---------- */
   .walkout { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
@@ -245,6 +284,18 @@
 @keyframes gold-flash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 55% { transform: translate(10px, -130px) scale(0.8); } 100% { opacity: 0; transform: translate(-8px, -270px) scale(0.2); } }
 @keyframes overcharge-dim { from { opacity: 0; } 10%, 82% { opacity: 1; } to { opacity: 0.4; } }
+@keyframes flurry { 0% { opacity: 0; transform: translate(0, -300px); } 15% { opacity: 1; } 55% { transform: translate(14px, -140px); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, 0); } }
+@keyframes emerge { from { opacity: 0; transform: scale(0.92); } }
+@keyframes clear-off { to { opacity: 0; transform: translateX(-12%) scale(1.15); } }
+/* The card jumps at each crack: 50%, 68% and 84%, matching CRACKS in DeepFreeze.tsx. */
+@keyframes jolt {
+  0% { transform: none; box-shadow: 0 0 0 2px var(--rarity); }
+  50%, 68%, 84% { transform: none; }
+  51% { transform: translate(5px, -3px); } 52.5% { transform: translate(-4px, 2px); } 54% { transform: none; }
+  69% { transform: translate(-8px, 4px); } 70.5% { transform: translate(6px, -3px); } 72.500% { transform: none; }
+  85% { transform: translate(11px, -5px); } 86.500% { transform: translate(-9px, 5px); } 88% { transform: translate(5px, -2px); } 90% { transform: none; }
+  100% { transform: none; box-shadow: 0 0 0 4px var(--rarity), 0 0 60px 20px #9fdcff; }
+}
 @keyframes nudge { 25% { transform: translateX(var(--push)) rotate(calc(var(--turn))); } }
 @keyframes charge {
   from { --amp: 0.6; scale: 1; box-shadow: 0 0 0 2px var(--rarity); }

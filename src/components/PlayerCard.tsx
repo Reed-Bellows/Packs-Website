@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { RARITY_INFO, rarityRank, type Card } from '../data/cards'
 import { POSITION_STATS } from '../data/players'
+import { SETS, type SetId } from '../data/sets'
 import { TEAMS, type Team } from '../data/teams'
 import { PlayerArt } from './PlayerArt'
 
@@ -52,8 +53,9 @@ export function PlayerCard({ card }: { card: Card }) {
   return (
     <article
       className={`card card-${rarity}`}
+      data-set={card.set}
       style={style}
-      aria-label={`${player.first} ${player.last}, ${player.position}, ${team.place} ${team.name}, ${card.overall} overall, ${info.label} ${card.edition}`}
+      aria-label={`${player.first} ${player.last}, ${player.position}, ${team.place} ${team.name}, ${card.overall} overall, ${info.label} ${card.edition}, ${SETS[card.set].name} set`}
     >
       <div className="card-frame" aria-hidden="true">
         <div className="card-art">
@@ -88,9 +90,9 @@ export function PlayerCard({ card }: { card: Card }) {
   )
 }
 
-export function CardBack() {
+export function CardBack({ set }: { set: SetId }) {
   return (
-    <div className="card card-back" aria-hidden="true">
+    <div className="card card-back" data-set={set} aria-hidden="true">
       <div className="card-back-inner display">
         <span>4<i>&amp;</i>F</span>
       </div>

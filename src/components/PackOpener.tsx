@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom'
 import {
   isBigPull, RARITIES, RARITY_INFO, rarityRank, type Card, type Rarity,
 } from '../data/cards'
-import { openPack } from '../game/openPack'
+import { SET_IDS, SETS } from '../data/sets'
+import { openPack, type Guarantee } from '../game/openPack'
 import { sound } from '../lib/sound'
 import { PACK_PRICE, spares, type Save } from '../game/economy'
 import { SET_ANIMATIONS } from '../sets'
@@ -21,6 +22,8 @@ interface Props {
   onSellAll: () => void
   dailyReady: boolean
   onOpenDaily: () => void
+  /** Only offered in development. */
+  onAddTestCoins: () => void
   onViewCollection: () => void
 }
 
@@ -30,10 +33,15 @@ const describe = ({ player, overall, rarity }: Card) =>
 const CONFETTI: Record<Rarity, number> = { common: 0, uncommon: 18, rare: 50, epic: 130, legendary: 260 }
 const POP_MS = 700
 
-export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, onViewCollection }: Props) {
+/** Development only: cards you can force into a pack to preview their animation. */
+const TEST_PULLS: { label: string; pull: Guarantee }[] = SET_IDS.flatMap((set) =>
+  (['epic', 'legendary'] as const).map((rarity) => ({ label: `${SETS[set].name}: ${RARITY_INFO[rarity].label}`, pull: { rarity, set } })),
+)
+
+export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, onAddTestCoins, onViewCollection }: Props) {
   const { owned, coins } = save
   const reduced = useReducedMotion()
-  const [testRarity, setTestRarity] = useState<Rarity>()
+  const [testPull, setTestPull] = useState<Guarantee>()
   const [pack, setPack] = useState(() => ({ id: 0, cards: openPack() }))
   const [pulls, setPulls] = useState<Pull[]>([]) // empty while the pack is sealed
   const [flipped, setFlipped] = useState<number[]>([]) // slots, in the order they were turned over
@@ -64,7 +72,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
     particles.current?.burst(box.left + box.width / 2, box.top + box.height * 0.45, colors, count, speed)
   }, [reduced])
 
-  const newPack = (guaranteed?: Rarity) => {
+  const newPack = (guaranteed?: Guarantee) => {
     clearTimers()
     done.current.clear()
     setPack((p) => ({ id: p.id + 1, cards: openPack(Math.random, guaranteed) }))
@@ -78,7 +86,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   const opened = () => {
     // Paid for and saved the moment it tears, so leaving mid-reveal never loses cards.
     // Test packs are free and aren't kept.
-    if (!testRarity && !onBuy(pack.cards)) {
+    if (!testPull && !onBuy(pack.cards)) {
       newPack()
       return
     }
@@ -119,7 +127,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   }
 
   const isOpen = pulls.length > 0
-  const locked = !testRarity && coins < PACK_PRICE
+  const locked = !testPull && coins < PACK_PRICE
   const extra = spares(owned)
   const sellButton = extra.count > 0 && (
     <button type="button" className="btn-small" onClick={() => { onSellAll(); sound.coins() }}>
@@ -128,7 +136,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   )
   const latest = flipped.length ? pulls[flipped[flipped.length - 1]].card : undefined
   const bigCard = big === null ? undefined : pulls[big].card
-  const bigTarget = big === null ? null : slots.current[big]
+  const bigTarget = big === null ? null : slots.current[big]?.querySelector<HTMLElement>('.slot') // the card, without its caption
   const BigPull = bigCard && isBigPull(bigCard.rarity) ? SET_ANIMATIONS[bigCard.set][bigCard.rarity] : undefined
   const charge = bigCard?.rarity !== 'epic' ? undefined : big !== null && flipped.includes(big) ? 'released' : 'building'
   const allFlipped = isOpen && flipped.length === pulls.length
@@ -156,7 +164,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
             ) : (
               <div className="pack-hint">
                 <p className="text-lg font-semibold">Drag across the top to tear, or tap the pack</p>
-                <p className="flex items-center gap-2">{testRarity ? 'Test pack: free' : <><Coins amount={PACK_PRICE} /> per pack</>}</p>
+                <p className="flex items-center gap-2">{testPull ? 'Test pack: free' : <><Coins amount={PACK_PRICE} /> per pack</>}</p>
               </div>
             )}
             <div className="odds-area">
@@ -187,6 +195,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
               className="row"
               data-hints={hints || undefined}
               data-charge={charge}
+              data-effect={charge && bigCard?.set}
               onPointerMove={() => !hints && performance.now() > settledAt.current && setHints(true)}
             >
               {pulls.map(({ card, isNew }, i) => {
@@ -213,14 +222,14 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
                         transition={{ duration: reduced ? 0 : 0.55, ease: [0.3, 0.1, 0.2, 1] }}
                       >
                         <div className="flip-front">{up && <Tilt><PlayerCard card={card} /></Tilt>}</div>
-                        <div className="flip-back"><CardBack /></div>
+                        <div className="flip-back"><CardBack set={card.set} /></div>
                       </motion.div>
                     </button>
                     {up && card.rarity === 'legendary' && (
-                      <span className="embers" aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i key={n} />)}</span>
+                      <span className="embers" data-set={card.set} aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i key={n} />)}</span>
                     )}
                     <span className={`slot-note ${isNew ? 'text-flag' : 'text-chalk/75'}`}>
-                      {up && (isNew ? 'New' : testRarity ? 'Owned' : `Own ${owned[card.id] ?? 1}`)}
+                      {up && (isNew ? 'New' : testPull ? 'Owned' : `Own ${owned[card.id] ?? 1}`)}
                     </span>
                   </motion.li>
                 )
@@ -230,8 +239,8 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
             <div className="flex flex-wrap items-center justify-center gap-3">
               {allFlipped ? (
                 <>
-                  <button key="again" type="button" autoFocus className="btn" onClick={() => newPack(testRarity)}>Open another</button>
-                  {!testRarity && sellButton}
+                  <button key="again" type="button" autoFocus className="btn" onClick={() => newPack(testPull)}>Open another</button>
+                  {!testPull && sellButton}
                   <button type="button" className="btn-quiet" onClick={onViewCollection}>View collection</button>
                 </>
               ) : (
@@ -255,20 +264,23 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
       )}
 
       {import.meta.env.DEV && !isOpen && (
-        <label className="dev-tools">
+        <div className="dev-tools">
+          <button type="button" onClick={onAddTestCoins}>+1,000 coins</button>
+          <label>
           Test pull (not saved){' '}
           <select
-            value={testRarity ?? ''}
+            value={TEST_PULLS.findIndex((t) => t.pull === testPull)}
             onChange={(e) => {
-              const r = (e.target.value || undefined) as Rarity | undefined
-              setTestRarity(r)
-              newPack(r)
+              const pull = TEST_PULLS[Number(e.target.value)]?.pull
+              setTestPull(pull)
+              newPack(pull)
             }}
           >
-            <option value="">Off: real odds</option>
-            {RARITIES.slice(2).map((r) => <option key={r} value={r}>{RARITY_INFO[r].label}</option>)}
+            <option value={-1}>Off: real odds</option>
+            {TEST_PULLS.map(({ label }, i) => <option key={label} value={i}>{label}</option>)}
           </select>
-        </label>
+          </label>
+        </div>
       )}
     </section>
   )

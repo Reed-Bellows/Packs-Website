@@ -73,6 +73,8 @@ export function useGame() {
     claim: () => update((s) => claimDaily(s, localDate())),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),
+    /** Development only. */
+    addTestCoins: () => update((s) => ({ ...s, coins: s.coins + 1000 })),
   }), [update])
 
   return { save, today, ...actions }

@@ -1,19 +1,20 @@
 import { CARDS, type Card, type Rarity } from '../data/cards'
 
 // Coins are play money: they are only ever earned in the game and can't be bought or cashed out.
-export const PACK_PRICE = 300
+export const PACK_PRICE = 100
 export const STARTING_COINS = 1500
 
 /**
  * What the game pays for a spare copy. Balanced so an average pack of duplicates returns
- * 70% of PACK_PRICE (there's a test for it). At 100% or more, packs would be endless.
+ * about 470% of PACK_PRICE (there's a test for it). That's deliberately generous: new cards don't
+ * sell, and at this level packs pay for themselves on average from about the fifth one.
  */
 export const SELL_VALUE: Record<Rarity, number> = {
-  common: 15,
-  uncommon: 30,
-  rare: 75,
-  epic: 250,
-  legendary: 800,
+  common: 40,
+  uncommon: 75,
+  rare: 150,
+  epic: 450,
+  legendary: 1800,
 }
 
 /** Coins for each day of the ladder. It starts over after the last one. */

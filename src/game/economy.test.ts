@@ -11,9 +11,9 @@ const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
 
 describe('balance', () => {
-  it('returns 70% of the price when an average pack is all duplicates', () => {
+  it('returns about 470% of the price when an average pack is all duplicates', () => {
     const average = PACK_SIZE * RARITIES.reduce((n, r) => n + RARITY_INFO[r].odds * SELL_VALUE[r], 0)
-    expect(average / PACK_PRICE).toBeCloseTo(0.7, 2)
+    expect(average / PACK_PRICE).toBeCloseTo(4.7, 1)
   })
   it('always gives enough for a pack each day', () => {
     expect(Math.min(...DAILY_REWARDS)).toBeGreaterThanOrEqual(PACK_PRICE)

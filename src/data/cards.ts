@@ -1,5 +1,5 @@
-import { PLAYERS, type Player } from './players'
-import type { SetId } from './sets'
+import { FROZEN_FIELD_PLAYERS, PLAYERS, SERIES_ONE_PLAYERS, type Player } from './players'
+import { SETS, type SetId } from './sets'
 
 /** Lowest to highest. Order matters: rarityRank compares positions in this list. */
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const
@@ -40,23 +40,25 @@ function baseRarity(overall: number): Rarity {
 
 const cap = (n: number) => Math.min(99, n)
 
-const baseCards: Card[] = PLAYERS.map((player) => ({
-  id: `${player.id}-base`,
-  set: 'series-one',
-  player,
-  edition: 'Base',
-  rarity: baseRarity(player.overall),
-  overall: player.overall,
-  stats: player.stats,
-}))
+const baseCards = (set: SetId, players: readonly Player[]): Card[] =>
+  players.map((player) => ({
+    id: `${player.id}-base`,
+    set,
+    player,
+    edition: SETS[set].baseEdition,
+    rarity: baseRarity(player.overall),
+    overall: player.overall,
+    stats: player.stats,
+  }))
 
-function special(playerId: string, edition: string, rarity: Rarity, boost: number): Card {
+/** An extra, boosted card for an existing player. */
+function special(set: SetId, playerId: string, edition: string, rarity: Rarity, boost: number): Card {
   const player = PLAYERS.find((x) => x.id === playerId)
   if (!player) throw new Error(`Unknown player: ${playerId}`)
   const [a, b, c, d] = player.stats
   return {
     id: `${playerId}-${edition.toLowerCase().replaceAll(' ', '-')}`,
-    set: 'series-one',
+    set,
     player,
     edition,
     rarity,
@@ -66,9 +68,14 @@ function special(playerId: string, edition: string, rarity: Rarity, boost: numbe
 }
 
 export const CARDS: readonly Card[] = [
-  ...baseCards,
-  special('bramblett', 'Playoff Hero', 'legendary', 10),
-  special('rourke', 'Playoff Hero', 'epic', 7),
-  special('quillfeather', 'Breakout', 'epic', 11),
-  special('ferro', 'Breakout', 'rare', 17),
+  ...baseCards('series-one', SERIES_ONE_PLAYERS),
+  special('series-one', 'bramblett', 'Playoff Hero', 'legendary', 10),
+  special('series-one', 'rourke', 'Playoff Hero', 'epic', 7),
+  special('series-one', 'quillfeather', 'Breakout', 'epic', 11),
+  special('series-one', 'ferro', 'Breakout', 'rare', 17),
+
+  ...baseCards('frozen-field', FROZEN_FIELD_PLAYERS),
+  special('frozen-field', 'crowhurst', 'Cold Front', 'legendary', 4),
+  special('frozen-field', 'winterbourne', 'Cold Front', 'epic', 14),
+  special('frozen-field', 'halvorsen', 'Cold Front', 'rare', 8),
 ]

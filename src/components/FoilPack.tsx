@@ -2,6 +2,7 @@ import {
   animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform,
 } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { SET_IDS } from '../data/sets'
 import { sound } from '../lib/sound'
 
 const SEAM = 13 // tear line, as % of pack height
@@ -20,7 +21,7 @@ function Wrapper({ clip }: { clip: string }) {
       <div className="pack-foil">
         <div className="pack-crimp" />
         <div className="pack-face display">
-          <span className="pack-sub">Series One</span>
+          <span className="pack-sub">{SET_IDS.length} card sets inside</span>
           <span className="pack-title">Fourth<br /><i>&amp;</i> Foil</span>
           <span className="pack-sub">5 football cards</span>
         </div>

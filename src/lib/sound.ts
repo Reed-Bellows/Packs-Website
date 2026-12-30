@@ -20,16 +20,20 @@ function audio(): AudioContext | null {
   return ctx
 }
 
-function hiss(duration: number, from: number, to: number, volume: number) {
-  const ac = audio()
-  if (!ac) return
+function noiseBuffer(ac: AudioContext): AudioBuffer {
   if (!noise) {
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate)
     const data = noise.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   }
+  return noise
+}
+
+function hiss(duration: number, from: number, to: number, volume: number) {
+  const ac = audio()
+  if (!ac) return
   const t = ac.currentTime
-  const src = new AudioBufferSourceNode(ac, { buffer: noise, loop: true })
+  const src = new AudioBufferSourceNode(ac, { buffer: noiseBuffer(ac), loop: true })
   const filter = new BiquadFilterNode(ac, { type: 'bandpass', Q: 0.8, frequency: from })
   const gain = new GainNode(ac, { gain: volume })
   filter.frequency.exponentialRampToValueAtTime(to, t + duration)
@@ -111,6 +115,46 @@ export const sound = {
     tone(150, 0, 0.7, 0.45, 'sine', 42)
     hiss(0.5, 900, 160, 0.12)
   },
+  /** Gusting wind for the given seconds. Returns a function that fades it out early. */
+  wind: (seconds: number, volume: number): (() => void) => {
+    const ac = audio()
+    if (!ac) return () => {}
+    const t = ac.currentTime
+    const end = t + seconds
+    const src = new AudioBufferSourceNode(ac, { buffer: noiseBuffer(ac), loop: true })
+    const filter = new BiquadFilterNode(ac, { type: 'bandpass', Q: 1.4, frequency: 260 })
+    const gain = new GainNode(ac, { gain: 0.0001 })
+    filter.frequency.setValueAtTime(260, t)
+    for (let s = 0.5, high = true; s < seconds; s += 0.5, high = !high)
+      filter.frequency.linearRampToValueAtTime(high ? 480 + Math.random() * 240 : 260 + Math.random() * 80, t + s)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.linearRampToValueAtTime(volume, t + seconds * 0.35)
+    gain.gain.setValueAtTime(volume, end - seconds * 0.25)
+    gain.gain.linearRampToValueAtTime(0.0001, end)
+    src.connect(filter).connect(gain).connect(ac.destination)
+    src.start(t)
+    src.stop(end)
+    return () => {
+      const now = ac.currentTime
+      if (now >= end) return
+      gain.gain.cancelAndHoldAtTime?.(now)
+      gain.gain.setTargetAtTime(0.0001, now, 0.05)
+      src.stop(now + 0.3)
+    }
+  },
+  /** Ice splitting; strength is 0 to 1. */
+  iceCrack: (strength: number) => {
+    hiss(0.08, 3800, 1300, 0.2 + strength * 0.12)
+    tone(1500, 0, 0.05, 0.05, 'triangle', 600)
+    tone(170, 0, 0.16, 0.25 + strength * 0.15, 'sine', 65)
+  },
+  shatter: () => {
+    hiss(0.35, 5500, 2200, 0.14)
+    tone(130, 0, 0.45, 0.35, 'sine', 45)
+    ;[1568, 2093, 1760, 2637, 2349, 3136].forEach((f, i) => tone(f, 0.03 + i * 0.045, 0.5, 0.035, 'sine'))
+  },
+  /** A soft icy chord for the storm clearing. */
+  chill: () => [523, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 1.3, 0.06, 'sine')),
   heartbeat: () => {
     tone(62, 0, 0.2, 0.7, 'sine', 38)
     tone(54, 0.2, 0.24, 0.5, 'sine', 34)
