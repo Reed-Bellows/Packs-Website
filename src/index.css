@@ -281,7 +281,7 @@
   .walkout-skip { left: 0; right: 0; bottom: 1.2rem; text-align: center; color: rgb(243 240 228 / 0.75); }
   .walkout-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #fffbe6, #ffd45c); opacity: 0; animation: gold-flash 0.65s ease-out var(--at) both; }
 
-  /* ---------- Boss entrance, any set. Shares its layout with the walkout. ---------- */
+  /* ---------- Series One: Boss entrance (Boss). Shares its layout with the walkout. ---------- */
   .boss-scene { background: radial-gradient(ellipse at 50% 80%, #2a0207, #050001 70%); }
   .boss-scene { animation: fade-in 0.35s ease-out both, quake 0.5s linear 1.75s 3, cut 0.15s linear var(--at) forwards; }
   .boss-beat { inset: 0; background: radial-gradient(circle at 50% 55%, rgb(255 51 68 / 0.5), transparent 55%); opacity: 0; animation: heartbeat 0.45s ease-out var(--at) both; }
@@ -298,6 +298,43 @@
   .boss-name small { font-size: 0.4em; color: var(--rarity); }
   .boss-entrance .walkout-skip { z-index: 3; bottom: 14vh; }
   .boss-flash { background: radial-gradient(circle, #fff, #ff3344); }
+
+  /* ---------- Frozen Field: Special delivery (Boss). Christmas all year. ---------- */
+  .delivery-scene { background: linear-gradient(#050b1f, #0f2340 60%, #1b3a5c); }
+  .delivery-snow { z-index: 6; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .delivery-lights { left: 0; top: 0; width: 100%; height: 14vh; }
+  .delivery-bulb { width: 2.2vh; height: 3.2vh; translate: -50% 0; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; background: #2a2a2a; animation: bulb-on 0.25s ease-out var(--at) both, bulb-twinkle 1.1s ease-in-out calc(var(--at) + 0.3s) infinite alternate; }
+  .delivery-burst { left: 50%; bottom: 24%; width: 160vmax; height: 160vmax; translate: -50% 50%; border-radius: 50%; mask-image: radial-gradient(#000 5%, transparent 55%); background: repeating-conic-gradient(#ffcf3d66 0 6deg, transparent 6deg 18deg, #ff3b4f55 18deg 24deg, transparent 24deg 36deg, #3ddc6a55 36deg 42deg, transparent 42deg 54deg); animation: burst-open 0.5s ease-out var(--at) both, rays 30s linear var(--at) infinite; }
+  .delivery-ground { left: -15%; right: -15%; bottom: -20%; height: 38%; border-radius: 50% 50% 0 0; background: linear-gradient(#f4fbff, #b9dcef 70%); }
+  .delivery-gift { left: 50%; bottom: 9%; width: min(44vw, 30vh); aspect-ratio: 1; translate: -50% 0; transform-origin: 50% 100%; animation: gift-drop 0.35s cubic-bezier(0.5, 0, 1, 1) var(--at) both; }
+  .delivery-shake { position: absolute; inset: 0; transform-origin: 50% 100%; animation: jiggle 0.35s ease-in-out var(--a) both, jiggle 0.35s ease-in-out var(--b) both; }
+  .delivery-box { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 78%; border-radius: 4%; background: linear-gradient(90deg, transparent 43%, #ffcf3d 43% 57%, transparent 57%), linear-gradient(#e0233c, #a0101f); box-shadow: inset 0 -1.5vh 3vh #0004, 0 1.5vh 3vh #0006; }
+  .delivery-lid { position: absolute; left: -5%; right: -5%; bottom: 74%; z-index: 3; height: 20%; border-radius: 6%; background: linear-gradient(90deg, transparent 43%, #ffcf3d 43% 57%, transparent 57%), linear-gradient(#f03a52, #c0182c); box-shadow: 0 0.6vh 1.2vh #0005; animation: lid-off 0.7s cubic-bezier(0.2, 0.7, 0.4, 1) var(--at) both; }
+  .delivery-bow { position: absolute; left: 50%; bottom: 80%; width: 60%; height: 90%; translate: -50% 0; background: radial-gradient(ellipse 30% 45% at 28% 60%, #ffcf3d 92%, transparent), radial-gradient(ellipse 30% 45% at 72% 60%, #ffcf3d 92%, transparent), radial-gradient(circle at 50% 70%, #e6b020 0 14%, transparent 15%); }
+  .delivery-player { position: absolute; left: 50%; bottom: 55%; z-index: 1; width: 170%; translate: -50% 0; opacity: 0; filter: drop-shadow(0 0 2vh #ffcf3d) drop-shadow(0 0 5vh #ff3b4f88); animation: gift-rise 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--at) both; }
+  .delivery-ornament { z-index: 3; left: 18%; top: 14%; width: min(26vw, 20vh); aspect-ratio: 1; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #fff8 0 6%, transparent 22%), radial-gradient(circle, #ff4d62, #b0102a 70%, #6d0716); box-shadow: 0 0 4vh #ff3b4f88, inset 0 0 0 0.6vh #ffcf3d55; transform-origin: 50% -40%; animation: ornament-drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) var(--at) both, swing 2.4s ease-in-out calc(var(--at) + 0.7s) infinite alternate; }
+  .delivery-ornament::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 22%; height: 12%; translate: -50% 20%; border-radius: 2px; background: linear-gradient(90deg, #b8912b, #ffe08a, #b8912b); }
+  .delivery-ornament::after { content: ''; position: absolute; bottom: 110%; left: 50%; width: 2px; height: 30vh; background: #ffe08a99; }
+  .delivery-ornament b { font-size: min(12vw, 9vh); line-height: 0.85; }
+  .delivery-ornament small { font-size: min(4.5vw, 3.4vh); color: #ffe08a; }
+  .delivery-tag { z-index: 5; left: 6%; right: 6%; bottom: 11%; display: flex; align-items: center; justify-content: center; gap: 0.25em; padding: 0.08em 0.5em; text-align: left; font-size: min(11vw, 9vh); text-shadow: 0 0.04em 0.12em #0008; background: linear-gradient(#e0233c, #a0101f); border-block: 0.06em solid #ffcf3d; clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); animation: unroll 0.45s ease-out var(--at) both; }
+  .delivery-tag span { display: flex; flex-direction: column; }
+  .delivery-tag small { font-size: 0.4em; color: #ffe08a; }
+  .delivery-tag .walkout-mark { color: #ffe08a; }
+  .delivery .walkout-skip { z-index: 7; }
+  .delivery-flash { background: radial-gradient(circle, #fff, #ffcf3d 40%, #ff3b4f); }
+
+  /* Frozen Field Boss cards: candy-cane frame, a sprig of holly and festive foil. */
+  .card-boss[data-set='frozen-field'] { box-shadow: 0 0 18cqw 1cqw #ff3b4f, 0 0 30cqw 4cqw #3ddc6a55; }
+  .card-boss[data-set='frozen-field'] .card-frame { animation: none; background: linear-gradient(#0a1c2c, #0a1c2c) padding-box, repeating-linear-gradient(135deg, #e8193c 0 3cqw, #fff 3cqw 6cqw, #1f9a46 6cqw 9cqw, #fff 9cqw 12cqw) border-box; }
+  .card-boss[data-set='frozen-field'] .card-frame::after { content: ''; position: absolute; z-index: 2; right: 2cqw; bottom: 22%; width: 26cqw; height: 17cqw; rotate: -8deg; filter: drop-shadow(0 0.5cqw 0.8cqw #0008); background:
+    radial-gradient(circle at 46% 58%, #e8193c 0 7%, transparent 8%), radial-gradient(circle at 56% 44%, #ff3b4f 0 7%, transparent 8%), radial-gradient(circle at 61% 63%, #c8102e 0 7%, transparent 8%),
+    radial-gradient(ellipse 30% 17% at 27% 52%, #1f9a46 94%, transparent), radial-gradient(ellipse 30% 17% at 79% 40%, #188a3c 94%, transparent); }
+  .card-boss[data-set='frozen-field'] .card-foil { opacity: 0.38; background: repeating-linear-gradient(115deg, #ff3b4f 0%, #ffcf3d 8%, #3ddc6a 16%, #fff 20%, #ff3b4f 24%) var(--px, 50%) var(--py, 50%) / 300% 300%; }
+  .row .embers[data-rarity='boss'][data-set='frozen-field'] i { animation-name: flurry; }
+  .row .embers[data-rarity='boss'][data-set='frozen-field'] i:nth-child(3n) { background: #3ddc6a; box-shadow: 0 0 8px 2px #3ddc6a; }
+  .row .embers[data-rarity='boss'][data-set='frozen-field'] i:nth-child(3n + 1) { background: #ff3b4f; box-shadow: 0 0 8px 2px #ff3b4f; }
+  .row .embers[data-rarity='boss'][data-set='frozen-field'] i:nth-child(3n + 2) { background: #ffcf3d; box-shadow: 0 0 8px 2px #ffcf3d; }
 
   /* ---------- Lineup ---------- */
   .lineup { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.5rem; align-items: start; }
@@ -410,6 +447,17 @@
 @keyframes badge-pulse { 50% { scale: 1.12; } }
 @keyframes rise { from { opacity: 0; transform: translateY(35%) scale(0.9); } 30% { opacity: 1; } }
 @keyframes ticker { to { transform: translateX(-50%); } }
+/* Special delivery */
+@keyframes bulb-on { from { background: #2a2a2a; box-shadow: none; } to { background: var(--bulb); box-shadow: 0 0 1.2vh 0.4vh var(--bulb), 0 0 4vh 1vh color-mix(in srgb, var(--bulb) 50%, transparent); } }
+@keyframes bulb-twinkle { to { opacity: 0.55; } }
+@keyframes burst-open { from { opacity: 0; scale: 0.1; } to { opacity: 1; scale: 1; } }
+@keyframes gift-drop { from { transform: translateY(-120vh); } 85% { transform: translateY(0) scale(1.08, 0.9); } to { transform: none; } }
+@keyframes jiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg) scale(1.05); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+@keyframes lid-off { from { transform: none; opacity: 1; } 60% { opacity: 1; } to { transform: translate(40vw, -80vh) rotate(160deg); opacity: 0; } }
+@keyframes gift-rise { from { opacity: 0; transform: translateY(45%) scale(0.6); } 20% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ornament-drop { from { transform: translateY(-60vh); } }
+@keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes unroll { from { clip-path: polygon(50% 0, 50% 0, 50% 50%, 50% 100%, 50% 100%, 50% 50%); } }
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

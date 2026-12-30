@@ -41,12 +41,13 @@ const CONFETTI: Record<Rarity, number> = { common: 0, uncommon: 18, rare: 50, ep
 const POP_MS = 700
 
 /** Development only: cards you can force into a pack to preview their animation. */
-const TEST_PULLS: { label: string; pull: Guarantee; pack?: PackId }[] = [
-  ...SET_IDS.flatMap((set) =>
-    (['epic', 'legendary'] as const).map((rarity) => ({ label: `${SETS[set].name}: ${RARITY_INFO[rarity].label}`, pull: { rarity, set } })),
-  ),
-  { label: 'High Stakes: Boss', pull: { rarity: 'boss' }, pack: 'high-stakes' },
-]
+const TEST_PULLS: { label: string; pull: Guarantee; pack?: PackId }[] = SET_IDS.flatMap((set) =>
+  (['epic', 'legendary', 'boss'] as const).map((rarity) => ({
+    label: `${SETS[set].name}: ${RARITY_INFO[rarity].label}`,
+    pull: { rarity, set },
+    pack: rarity === 'boss' ? 'high-stakes' as const : undefined, // Bosses only come in High Stakes packs
+  })),
+)
 
 const clock = (ms: number) => {
   const s = Math.ceil(ms / 1000)

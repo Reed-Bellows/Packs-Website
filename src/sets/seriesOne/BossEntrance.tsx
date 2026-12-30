@@ -27,7 +27,7 @@ const CUES = [
 
 const at = (ms: number) => ({ '--at': `${ms}ms` }) as CSSProperties
 
-/** Boss, from any set: warning stripes, the ground shakes, and the player rises in red light. */
+/** Series One Boss: warning stripes, the ground shakes, and the player rises in red light. */
 export function BossEntrance({ card, onFlip, onDone }: BigPullProps) {
   const team = TEAMS[card.player.team]
   const skip = useBigPull({ flipAt: FLIP_AT, endAt: END_AT, onFlip, onDone, cues: CUES })

@@ -17,9 +17,9 @@ export const RARITY_INFO: Record<Rarity, { label: string; color: string }> = {
 
 export const rarityRank = (r: Rarity) => RARITIES.indexOf(r)
 
-/** Rarities whose animation is chosen by the card's set. Boss has one animation of its own. */
-export type BigRarity = Extract<Rarity, 'epic' | 'legendary'>
-export const isBigPull = (r: Rarity): r is BigRarity => r === 'epic' || r === 'legendary'
+/** Rarities that get a full-screen animation, chosen by the card's set. */
+export type BigRarity = Extract<Rarity, 'epic' | 'legendary' | 'boss'>
+export const isBigPull = (r: Rarity): r is BigRarity => r === 'epic' || r === 'legendary' || r === 'boss'
 
 export interface Card {
   /** Saved in players' collections, so never change one that has shipped. */

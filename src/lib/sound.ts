@@ -175,6 +175,40 @@ export const sound = {
       tone(660, i * 0.6 + 0.3, 0.3, 0.16, 'sawtooth', 330)
     }
   },
+  /** A doorbell's ding-dong: someone's at the door with a delivery. */
+  doorbell: () => {
+    const chime = (freq: number, delay: number) => {
+      tone(freq, delay, 1.3, 0.16, 'sine')
+      tone(freq * 2, delay, 0.6, 0.04, 'sine')
+      tone(freq * 3, delay, 0.25, 0.015, 'sine')
+    }
+    chime(659, 0) // ding
+    chime(523, 0.45) // dong
+  },
+  /**
+   * A warm peal of Christmas bells (an original tune) for the present opening: they climb a major
+   * chord, then ring together. Each bell is a few sine overtones at bell-like ratios, fading slowly.
+   */
+  bells: () => {
+    const bell = (freq: number, delay: number, volume: number) => {
+      tone(freq, delay, 2.4, volume, 'sine')
+      tone(freq * 2, delay, 1.6, volume * 0.5, 'sine')
+      tone(freq * 2.76, delay, 1.1, volume * 0.28, 'sine')
+      tone(freq * 5.4, delay, 0.5, volume * 0.12, 'sine')
+    }
+    ;[523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.2, 0.09))
+    ;[523, 659, 784].forEach((f) => bell(f, 0.95, 0.06))
+  },
+  /** Something heavy landing on snow. */
+  thud: () => {
+    tone(75, 0, 0.4, 0.6, 'sine', 38)
+    hiss(0.25, 500, 200, 0.3)
+  },
+  /** A lid popping off. */
+  pop: () => {
+    tone(420, 0, 0.12, 0.25, 'sine', 900)
+    hiss(0.3, 1500, 5000, 0.3)
+  },
   reveal: (rarity: Rarity) => {
     const notes = [1, 2, 3, 5, 7, 7][rarityRank(rarity)]
     for (let i = 0; i < notes; i++) tone(CHORD[i], i * 0.075, 0.45 + notes * 0.1, 0.13)
