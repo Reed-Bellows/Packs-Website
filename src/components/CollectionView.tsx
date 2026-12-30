@@ -93,7 +93,7 @@ export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) 
                         ) : (
                           <div className="missing display">
                             <span className="sr-only">Not collected: </span>{card.player.position}
-                            <small>{card.edition}</small>
+                            <small>{rarity === 'boss' ? 'High Stakes packs only' : card.edition}</small>
                           </div>
                         )}
                       </li>

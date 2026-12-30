@@ -10,13 +10,14 @@ npm run build    # production files in dist/
 ```
 
 ## Where things are
-- `src/data/`: teams, players and cards. Rarity odds are in `cards.ts`.
-- `src/data/sets.ts` and `src/sets/`: card sets, and each set's Epic and Legendary animations. Packs mix every set.
+- `src/data/`: teams, players and cards. Players at 98 or 99 overall are Bosses.
+- `src/data/packs.ts`: the Basic and High Stakes packs, with each one's price, size and odds. Bosses only come out of High Stakes.
+- `src/data/sets.ts` and `src/sets/`: card sets, and each set's Epic and Legendary animations. Packs mix every set. Bosses share one animation, in `src/sets/boss/`.
 - `src/game/openPack.ts`: how a pack is rolled.
-- `src/game/economy.ts`: pack price, sell values and daily rewards.
+- `src/game/economy.ts`: sell values, daily rewards, and the free basic pack everyone gets every 5 minutes.
 - `src/game/lineup.ts`: lineup spots, team rating and chemistry.
 - `src/components/`: the pack, cards, reveal sequence and collection.
 
-In dev, the "Test pull" menu guarantees a big pull so you can preview its animation (test packs are free and aren't saved), and "+1,000 coins" tops up your balance. Both are left out of the production build.
+In dev, the "Test pull" menu (including "High Stakes: Boss") guarantees a big pull so you can preview its animation (test packs are free and aren't saved), and "+1,000 coins", "Empty wallet" and "Free pack now" change your balance and free-pack timer. All of these are left out of the production build.
 
 All teams and players are fictional. Coins are play money: earned in the game, never bought or cashed out. Coins and collections are saved in the browser.

@@ -1,21 +1,25 @@
 import { CARDS, type Card, type Rarity } from '../data/cards'
+import type { PackType } from '../data/packs'
 import type { Lineup } from './lineup'
 
 // Coins are play money: they are only ever earned in the game and can't be bought or cashed out.
-export const PACK_PRICE = 100
 export const STARTING_COINS = 1500
 
+/** How often everyone gets a free basic pack. The first one is ready straight away. */
+export const FREE_PACK_MS = 5 * 60_000
+
 /**
- * What the game pays for a spare copy. Balanced so an average pack of duplicates returns
- * about 470% of PACK_PRICE (there's a test for it). That's deliberately generous: new cards don't
- * sell, and at this level packs pay for themselves on average from about the fifth one.
+ * What the game pays for a spare copy. Balanced so an average basic pack of duplicates breaks
+ * even (there's a test for it): flipping basic packs keeps you going but doesn't make you rich.
+ * High Stakes packs lose coins on average; the chance is a Boss, which sells for 3x the price.
  */
 export const SELL_VALUE: Record<Rarity, number> = {
-  common: 40,
-  uncommon: 75,
-  rare: 150,
-  epic: 450,
-  legendary: 1800,
+  common: 8,
+  uncommon: 15,
+  rare: 30,
+  epic: 110,
+  legendary: 400,
+  boss: 3000,
 }
 
 /** Coins for each day of the ladder. It starts over after the last one. */
@@ -31,6 +35,8 @@ export interface Save {
   claims: number
   /** Local date of the last claim as YYYY-MM-DD, or '' if never. */
   lastClaim: string
+  /** When the last free basic pack was taken, in ms since 1970; 0 if never. */
+  lastFreePack: number
   lineup: Lineup
 }
 
@@ -53,12 +59,21 @@ export function claimDaily(save: Save, today: string): Save {
   }
 }
 
-/** Pays for a pack and adds its cards. Returns null if there aren't enough coins. */
-export function buyPack(save: Save, cards: readonly Card[]): Save | null {
-  if (save.coins < PACK_PRICE) return null
+/** Milliseconds until the next free basic pack; 0 once it's ready. */
+export function freePackIn(save: Save, now: number): number {
+  return Math.max(0, FREE_PACK_MS - Math.max(0, now - save.lastFreePack))
+}
+
+/**
+ * Adds a pack's cards and pays for it. A ready free pack is used before any coins are spent.
+ * Returns null if it can't be had.
+ */
+export function buyPack(save: Save, pack: PackType, cards: readonly Card[], now: number): Save | null {
   const owned = { ...save.owned }
   for (const { id } of cards) owned[id] = (owned[id] ?? 0) + 1
-  return { ...save, owned, coins: save.coins - PACK_PRICE }
+  if (pack.id === 'basic' && freePackIn(save, now) === 0) return { ...save, owned, lastFreePack: now }
+  if (save.coins >= pack.price) return { ...save, owned, coins: save.coins - pack.price }
+  return null
 }
 
 /** Every copy beyond the first, and what they're worth together. */

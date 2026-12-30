@@ -77,6 +77,10 @@ export const SERIES_ONE_PLAYERS: readonly Player[] = [
   p('fairwen', 'Lark', 'Fairwen', 29, 'CB', 'voltage', 'Press', 67, [68, 74, 69, 57]),
   p('corriganne', 'Finn', 'Corriganne', 36, 'S', 'riptide', 'Enforcer', 79, [74, 88, 78, 77]),
   p('novachend', 'Milo', 'Novachend', 40, 'S', 'pines', 'Ball Hawk', 65, [69, 60, 71, 62]),
+  // Bosses: 98 and up, High Stakes packs only.
+  p('vexmoor', 'Dorian', 'Vexmoor', 1, 'QB', 'comets', 'Gunslinger', 99, [99, 98, 90, 99]),
+  p('thornefield', 'Ajax', 'Thornefield', 92, 'DL', 'riptide', 'Pocket Crusher', 98, [99, 99, 96, 88]),
+  p('swiftwater', 'Jericho', 'Swiftwater', 18, 'WR', 'ironworks', 'Deep Threat', 98, [99, 97, 95, 98]),
 ]
 
 /** Players introduced in Frozen Field. */
@@ -101,6 +105,9 @@ export const FROZEN_FIELD_PLAYERS: readonly Player[] = [
   p('winsmoor', 'Theo', 'Winsmoor', 42, 'S', 'marshals', 'Ball Hawk', 86, [92, 77, 86, 88]),
   p('hailstrom', 'Gabe', 'Hailstrom', 32, 'S', 'comets', 'Enforcer', 77, [71, 87, 76, 74]),
   p('icenhaur', 'Otto', 'Icenhaur', 2, 'K', 'glaciers', 'Ice Veins', 68, [72, 80, 76, 35]),
+  // Bosses: 98 and up, High Stakes packs only.
+  p('stormvald', 'Ragnar', 'Stormvald', 20, 'RB', 'voltage', 'Power', 98, [95, 94, 99, 90]),
+  p('hrimstad', 'Valko', 'Hrimstad', 21, 'CB', 'pines', 'Lockdown', 99, [99, 99, 98, 90]),
 ]
 
 export const PLAYERS: readonly Player[] = [...SERIES_ONE_PLAYERS, ...FROZEN_FIELD_PLAYERS]

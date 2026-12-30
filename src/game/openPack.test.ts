@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { CARDS, RARITIES, RARITY_INFO, type Rarity } from '../data/cards'
+import { CARDS, RARITIES, type Rarity } from '../data/cards'
+import { PACK_IDS, PACKS } from '../data/packs'
 import { PLAYERS } from '../data/players'
 import { SET_IDS } from '../data/sets'
-import { openPack, PACK_SIZE, rollRarity } from './openPack'
-
-/** Seeded generator (mulberry32) so the simulation gives the same result every run. */
-function seeded(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { openPack, rollRarity } from './openPack'
+import { seeded } from './seeded'
 
 describe('data', () => {
-  it('has odds that add up to 100%', () => {
-    expect(RARITIES.reduce((n, r) => n + RARITY_INFO[r].odds, 0)).toBeCloseTo(1)
+  it('has odds that add up to 100% in every pack', () => {
+    for (const id of PACK_IDS) expect(RARITIES.reduce((n, r) => n + PACKS[id].odds[r], 0), id).toBeCloseTo(1)
+  })
+  it('keeps Boss cards out of basic packs, and makes every Boss 98 or 99', () => {
+    expect(PACKS.basic.odds.boss).toBe(0)
+    expect(PACKS['high-stakes'].odds.boss).toBeGreaterThan(0)
+    const bosses = CARDS.filter((c) => c.rarity === 'boss')
+    expect(bosses).toHaveLength(5)
+    for (const c of bosses) expect(c.overall, c.id).toBeGreaterThanOrEqual(98)
+    expect(CARDS.filter((c) => c.overall >= 98 && c.rarity !== 'boss')).toEqual([])
   })
   it('has unique ids and a card in every rarity', () => {
     expect(new Set(PLAYERS.map((p) => p.id)).size).toBe(PLAYERS.length)
@@ -50,22 +50,24 @@ describe('roster', () => {
 })
 
 describe('openPack', () => {
-  it('matches the published odds over 100,000 packs', () => {
+  it.each(PACK_IDS)('matches the published odds of the %s pack over 100,000 packs', (id) => {
+    const pack = PACKS[id]
     const rng = seeded(42)
     const counts = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<Rarity, number>
     const packs = 100_000
-    for (let i = 0; i < packs; i++) for (const c of openPack(rng)) counts[c.rarity]++
+    for (let i = 0; i < packs; i++) for (const c of openPack(pack, rng)) counts[c.rarity]++
     for (const r of RARITIES) {
-      const { odds } = RARITY_INFO[r]
-      const actual = counts[r] / (packs * PACK_SIZE)
-      expect(Math.abs(actual - odds) / odds, r).toBeLessThan(0.05)
+      const odds = pack.odds[r]
+      const actual = counts[r] / (packs * pack.size)
+      if (odds === 0) expect(counts[r], r).toBe(0)
+      else expect(Math.abs(actual - odds) / odds, r).toBeLessThan(0.05)
     }
   })
-  it('returns a full pack with no needless repeats', () => {
+  it.each(PACK_IDS)('returns a full %s pack with no needless repeats', (id) => {
     const rng = seeded(7)
     for (let i = 0; i < 2_000; i++) {
-      const pack = openPack(rng)
-      expect(pack).toHaveLength(PACK_SIZE)
+      const pack = openPack(PACKS[id], rng)
+      expect(pack).toHaveLength(PACKS[id].size)
       for (const r of RARITIES) {
         const got = pack.filter((c) => c.rarity === r)
         const pool = CARDS.filter((c) => c.rarity === r).length
@@ -77,15 +79,16 @@ describe('openPack', () => {
     const rng = seeded(1)
     const slots = new Set<number>()
     for (let i = 0; i < 200; i++) {
-      const slot = openPack(rng, { rarity: 'legendary', set: 'frozen-field' })
+      const slot = openPack(PACKS.basic, rng, { rarity: 'legendary', set: 'frozen-field' })
         .findIndex((c) => c.rarity === 'legendary' && c.set === 'frozen-field')
       expect(slot).toBeGreaterThanOrEqual(0)
       slots.add(slot)
     }
-    expect(slots.size).toBe(PACK_SIZE)
+    expect(slots.size).toBe(PACKS.basic.size)
   })
   it('handles both ends of the random range', () => {
-    expect(rollRarity(() => 0)).toBe('common')
-    expect(rollRarity(() => 0.9999)).toBe('legendary')
+    expect(rollRarity(PACKS.basic.odds, () => 0)).toBe('common')
+    expect(rollRarity(PACKS.basic.odds, () => 0.9999)).toBe('legendary')
+    expect(rollRarity(PACKS['high-stakes'].odds, () => 0.9999)).toBe('boss')
   })
 })

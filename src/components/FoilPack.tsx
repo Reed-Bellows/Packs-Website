@@ -2,6 +2,7 @@ import {
   animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform,
 } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import type { PackType } from '../data/packs'
 import { SET_IDS } from '../data/sets'
 import { sound } from '../lib/sound'
 
@@ -15,15 +16,16 @@ const EDGE = Array.from({ length: 41 }, (_, i) => {
 const TOP_CLIP = `polygon(0% 0%, 100% 0%, ${[...EDGE].reverse().join(', ')})`
 const BODY_CLIP = `polygon(${EDGE.join(', ')}, 100% 100%, 0% 100%)`
 
-function Wrapper({ clip }: { clip: string }) {
+function Wrapper({ clip, pack }: { clip: string; pack: PackType }) {
+  const highStakes = pack.id === 'high-stakes'
   return (
     <div className="pack-half" style={{ clipPath: clip }}>
       <div className="pack-foil">
         <div className="pack-crimp" />
         <div className="pack-face display">
-          <span className="pack-sub">{SET_IDS.length} card sets inside</span>
-          <span className="pack-title">Fourth<br /><i>&amp;</i> Foil</span>
-          <span className="pack-sub">5 football cards</span>
+          <span className="pack-sub">{highStakes ? 'Bosses inside' : `${SET_IDS.length} card sets inside`}</span>
+          <span className="pack-title">{highStakes ? <>High<br /><i>Stakes</i></> : <>Fourth<br /><i>&amp;</i> Foil</>}</span>
+          <span className="pack-sub">{pack.size} football cards</span>
         </div>
         <div className="pack-crimp" />
         <div className="pack-shine" />
@@ -33,7 +35,15 @@ function Wrapper({ clip }: { clip: string }) {
 }
 
 /** Sealed pack. Drag across the top to tear it, or tap / press Enter to have it torn for you. */
-export function FoilPack({ locked, onOpened }: { locked: boolean; onOpened: () => void }) {
+interface Props {
+  pack: PackType
+  locked: boolean
+  /** The safety net's free pack: shows a badge on it. */
+  free?: boolean
+  onOpened: () => void
+}
+
+export function FoilPack({ pack, locked, free, onOpened }: Props) {
   const reduced = useReducedMotion()
   const root = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
@@ -110,8 +120,9 @@ export function FoilPack({ locked, onOpened }: { locked: boolean; onOpened: () =
       ref={root}
       type="button"
       className="pack"
+      data-kind={pack.id}
       disabled={locked}
-      aria-label="Tear open the pack"
+      aria-label={`Tear open the ${free ? 'free ' : ''}${pack.name} pack`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -126,12 +137,13 @@ export function FoilPack({ locked, onOpened }: { locked: boolean; onOpened: () =
       transition={reduced ? { duration: 0.15 } : { type: 'spring', stiffness: 160, damping: 18 }}
     >
       <div className={tearing || locked ? '' : 'pack-float'}>
+        {free && !tearing && <span className="pack-badge display" aria-hidden="true">Free</span>}
         <motion.div className="pack-shake" style={{ x: shakeX, rotate: shakeR }}>
           <motion.div className="pack-beam" style={{ opacity: beam }} />
-          <Wrapper clip={BODY_CLIP} />
+          <Wrapper clip={BODY_CLIP} pack={pack} />
           <motion.div className="pack-seam" style={{ top: `${SEAM}%`, width: seamWidth, opacity: seamGlow }} />
           <motion.div className="pack-strip" style={{ rotate: stripRotate, y: stripY, transformOrigin: `100% ${SEAM}%` }}>
-            <Wrapper clip={TOP_CLIP} />
+            <Wrapper clip={TOP_CLIP} pack={pack} />
           </motion.div>
         </motion.div>
       </div>

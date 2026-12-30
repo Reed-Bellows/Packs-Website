@@ -2,20 +2,22 @@ import { FROZEN_FIELD_PLAYERS, PLAYERS, SERIES_ONE_PLAYERS, type Player } from '
 import { SETS, type SetId } from './sets'
 
 /** Lowest to highest. Order matters: rarityRank compares positions in this list. */
-export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const
+export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'boss'] as const
 export type Rarity = (typeof RARITIES)[number]
 
-export const RARITY_INFO: Record<Rarity, { label: string; odds: number; color: string }> = {
-  common: { label: 'Common', odds: 0.6, color: '#a9b5ae' },
-  uncommon: { label: 'Uncommon', odds: 0.25, color: '#4fd18b' },
-  rare: { label: 'Rare', odds: 0.1, color: '#45aaff' },
-  epic: { label: 'Epic', odds: 0.04, color: '#e05cff' },
-  legendary: { label: 'Legendary', odds: 0.01, color: '#ffc02e' },
+/** Odds belong to each pack, in data/packs.ts. */
+export const RARITY_INFO: Record<Rarity, { label: string; color: string }> = {
+  common: { label: 'Common', color: '#a9b5ae' },
+  uncommon: { label: 'Uncommon', color: '#4fd18b' },
+  rare: { label: 'Rare', color: '#45aaff' },
+  epic: { label: 'Epic', color: '#e05cff' },
+  legendary: { label: 'Legendary', color: '#ffc02e' },
+  boss: { label: 'Boss', color: '#ff3344' },
 }
 
 export const rarityRank = (r: Rarity) => RARITIES.indexOf(r)
 
-/** Rarities that get their own animation, chosen by the card's set. */
+/** Rarities whose animation is chosen by the card's set. Boss has one animation of its own. */
 export type BigRarity = Extract<Rarity, 'epic' | 'legendary'>
 export const isBigPull = (r: Rarity): r is BigRarity => r === 'epic' || r === 'legendary'
 
@@ -30,7 +32,9 @@ export interface Card {
   stats: Player['stats']
 }
 
+/** 98 and 99 overall players are Bosses, which only come out of High Stakes packs. */
 function baseRarity(overall: number): Rarity {
+  if (overall >= 98) return 'boss'
   if (overall >= 93) return 'legendary'
   if (overall >= 89) return 'epic'
   if (overall >= 82) return 'rare'

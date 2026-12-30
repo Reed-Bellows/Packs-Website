@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CARDS, type Card } from '../data/cards'
+import { PACKS, type PackId } from '../data/packs'
 import {
   buyPack, claimDaily, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
 } from '../game/economy'
@@ -36,6 +37,8 @@ function load(): Save {
     coins: count(wallet.coins, STARTING_COINS),
     claims: count(wallet.claims, 0),
     lastClaim: typeof lastClaim === 'string' && /^\d{4}-\d\d-\d\d$/.test(lastClaim) ? lastClaim : '',
+    // Never in the future, so a clock that was set back can't hold the free pack hostage.
+    lastFreePack: Math.min(count(wallet.lastFreePack, 0), Date.now()),
     lineup: cleanLineup(readObject(LINEUP_KEY), owned),
   }
 }
@@ -73,7 +76,7 @@ export function useGame() {
   }, [])
 
   const actions = useMemo(() => ({
-    buy: (cards: Card[]) => update((s) => buyPack(s, cards)),
+    buy: (pack: PackId, cards: Card[]) => update((s) => buyPack(s, PACKS[pack], cards, Date.now())),
     claim: () => update((s) => claimDaily(s, localDate())),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),
@@ -81,6 +84,10 @@ export function useGame() {
     pickBest: () => update((s) => ({ ...s, lineup: bestLineup(s.owned) })),
     /** Development only. */
     addTestCoins: () => update((s) => ({ ...s, coins: s.coins + 1000 })),
+    /** Development only: spends every coin, to see the game when you're broke. */
+    emptyWallet: () => update((s) => ({ ...s, coins: 0 })),
+    /** Development only: makes the free pack ready now. */
+    resetFreePack: () => update((s) => ({ ...s, lastFreePack: 0 })),
   }), [update])
 
   return { save, today, ...actions }

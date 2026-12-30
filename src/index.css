@@ -80,10 +80,19 @@
   .dev-tools button { font-weight: 600; color: var(--color-flag); }
   .dev-tools select { background: #1b2622; padding: 0.2rem; border-radius: 4px; }
 
+  /* ---------- Pack picker ---------- */
+  .pack-picker { position: relative; z-index: 2; display: flex; gap: 0.25rem; padding: 0.25rem; background: #08110ecc; border: 1px solid rgb(243 240 228 / 0.2); border-radius: 999px; }
+  .pack-picker button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0 1rem; font-weight: 600; color: rgb(243 240 228 / 0.75); border-radius: 999px; }
+  .pack-picker button:hover { color: var(--color-chalk); }
+  .pack-picker button[aria-pressed='true'] { color: var(--color-night); background: var(--color-flag); }
+  .pack-picker button[data-kind='high-stakes'][aria-pressed='true'] { color: #fff; background: #c4172a; }
+
   /* ---------- Pack ---------- */
   .pack { position: relative; width: min(270px, 62vw, 33dvh); aspect-ratio: 5 / 7.4; touch-action: none; cursor: grab; user-select: none; -webkit-tap-highlight-color: transparent; }
   .pack:active { cursor: grabbing; }
   .pack:disabled { cursor: not-allowed; filter: grayscale(0.85) brightness(0.55); }
+  .pack-badge { position: absolute; z-index: 3; top: 18%; right: -8%; padding: 0.3rem 0.8rem; font-size: 1.6rem; color: var(--color-night); background: #4fd18b; border-radius: 6px; rotate: 12deg; box-shadow: 0 4px 14px #0008; animation: badge-pulse 1.6s ease-in-out infinite; }
+  .free-tag { padding: 0.05rem 0.45rem; font-size: 0.8rem; color: var(--color-night); background: #4fd18b; border-radius: 4px; }
   .pack-hint { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; min-height: 4.4rem; }
   .pack > div, .pack-shake { position: absolute; inset: 0; }
   .pack-float { animation: float 4s ease-in-out infinite; }
@@ -102,7 +111,22 @@
   .pack-sub { font-size: 9cqw; }
   .pack-shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, #fff9 50%, transparent 60%) 200% 0 / 250% 100% no-repeat; animation: shine 4.5s ease-in-out infinite; }
   .pack-seam { color: #fff; position: absolute; left: 0; height: 5px; margin-top: -2px; border-radius: 9px; background: #fff; box-shadow: 0 0 10px 3px currentColor, 0 0 34px 10px currentColor; }
-  .pack-beam { color: #fff; position: absolute; left: -6%; right: -6%; bottom: 85%; height: 75%; background: radial-gradient(ellipse 50% 100% at 50% 100%, currentColor, color-mix(in srgb, currentColor 35%, transparent) 45%, transparent); }
+  /* Reaches well above the pack, so it must never catch clicks meant for the pack picker. */
+  .pack-beam { pointer-events: none; color: #fff; position: absolute; left: -6%; right: -6%; bottom: 85%; height: 75%; background: radial-gradient(ellipse 50% 100% at 50% 100%, currentColor, color-mix(in srgb, currentColor 35%, transparent) 45%, transparent); }
+
+  /* High Stakes: black foil with a red edge. */
+  .pack[data-kind='high-stakes'] .pack-foil {
+    color: #fff1f1;
+    background:
+      linear-gradient(100deg, #0006, transparent 9%, #fff3 17%, transparent 30%, transparent 62%, #fff2 74%, transparent 84%, #0006),
+      repeating-linear-gradient(135deg, transparent 0 14cqw, rgb(255 51 68 / 0.12) 14cqw 16cqw),
+      linear-gradient(170deg, #3a0a10, #140306 45%, #4a0b14);
+    box-shadow: inset 0 0 0 1.6cqw #ff3344;
+  }
+  .pack[data-kind='high-stakes'] .pack-title { font-size: 30cqw; }
+  .pack[data-kind='high-stakes'] .pack-title i { color: #ff3344; }
+  .pack[data-kind='high-stakes'] .pack-crimp { background: repeating-linear-gradient(90deg, #0000 0 1.6cqw, #0006 1.6cqw 2cqw, #ff334466 2cqw 2.6cqw, #0000 2.6cqw 3.4cqw); }
+  .pack[data-kind='high-stakes'] .pack-seam, .pack[data-kind='high-stakes'] .pack-beam { color: #ff3344; }
 
   /* ---------- Cards. All type is sized in cqw, so a card looks identical at any width. ---------- */
   .card { position: relative; width: 100%; aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 5% / 3.6%; }
@@ -112,6 +136,9 @@
   .card-epic { box-shadow: 0 0 14cqw -1cqw var(--rarity); }
   .card-legendary { box-shadow: 0 0 20cqw 0 var(--rarity); }
   .card-legendary .card-frame { border-color: transparent; background: linear-gradient(#0c1512, #0c1512) padding-box, linear-gradient(135deg, #fff3b8, #c7860a 25%, #ffe680 45%, #a86a00 65%, #fff0a8 85%, #c7860a) border-box; }
+  .card-boss { box-shadow: 0 0 24cqw 2cqw var(--rarity); }
+  .card-boss .card-frame { border-color: transparent; background: linear-gradient(#120406, #120406) padding-box, conic-gradient(from var(--spin), #ff3344, #1a0004, #ff8a3d, #ff3344, #1a0004, #ff3344) border-box; animation: spin-border 3s linear infinite; }
+  .card-boss .card-foil { opacity: 0.45; background: repeating-linear-gradient(115deg, #ff3344 0%, #ff9a3d 8%, #1a0004 16%, #ff3344 24%) var(--px, 50%) var(--py, 50%) / 300% 300%; }
   .card-epic .card-frame { border-color: transparent; background: linear-gradient(#0c1512, #0c1512) padding-box, conic-gradient(from var(--spin), #e05cff, #6d2bff, #ff8ad8, #e05cff) border-box; animation: spin-border 4s linear infinite; }
 
   .card-art { position: absolute; inset: 0 0 27%; overflow: hidden; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--team) 55%, #fff) 0, var(--team) 45%, color-mix(in srgb, var(--team) 45%, #000)); }
@@ -179,6 +206,7 @@
   .embers i:nth-child(8) { left: 34%; animation-delay: 2.7s; }
   .embers i:nth-child(9) { left: 62%; animation-delay: 3s; }
   .embers i:nth-child(10) { left: 98%; animation-delay: 1.9s; }
+  .row .embers[data-rarity='boss'] i { background: #ff8a7a; box-shadow: 0 0 8px 2px var(--rarity); animation-name: ember; }
 
   /* ---------- Series One: Overcharge (Epic) ---------- */
   .overcharge { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #04010ad9 calc(var(--r) * 2.6)); animation: overcharge-dim 3.15s linear both; }
@@ -252,6 +280,24 @@
   .walkout-mark { width: 1.15em; color: var(--rarity); filter: drop-shadow(0 0 0.15em #000); }
   .walkout-skip { left: 0; right: 0; bottom: 1.2rem; text-align: center; color: rgb(243 240 228 / 0.75); }
   .walkout-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #fffbe6, #ffd45c); opacity: 0; animation: gold-flash 0.65s ease-out var(--at) both; }
+
+  /* ---------- Boss entrance, any set. Shares its layout with the walkout. ---------- */
+  .boss-scene { background: radial-gradient(ellipse at 50% 80%, #2a0207, #050001 70%); }
+  .boss-scene { animation: fade-in 0.35s ease-out both, quake 0.5s linear 1.75s 3, cut 0.15s linear var(--at) forwards; }
+  .boss-beat { inset: 0; background: radial-gradient(circle at 50% 55%, rgb(255 51 68 / 0.5), transparent 55%); opacity: 0; animation: heartbeat 0.45s ease-out var(--at) both; }
+  .boss-stripe { left: -10%; right: -10%; height: 9vh; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-size: 5.5vh; color: #140306; background: repeating-linear-gradient(135deg, #ff3344 0 3vh, #ff7a3d 3vh 6vh); animation: fade-in 0.2s ease-out var(--at) both; }
+  .boss-stripe span { animation: ticker 6s linear infinite; }
+  .boss-stripe-top { top: 4vh; rotate: -3deg; }
+  .boss-stripe-bottom { bottom: 4vh; rotate: 3deg; }
+  .boss-stripe-bottom span { animation-direction: reverse; }
+  .boss-overall { left: 0; right: 0; top: 13%; display: flex; align-items: flex-start; justify-content: center; gap: 0.08em; font-size: min(48vw, 42vh); color: var(--rarity); text-shadow: 0 0 0.12em #ff3344, 0 0 0.4em #ff334488; animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
+  .boss-overall small { margin-top: 0.12em; font-size: 0.28em; color: #fff1f1; }
+  .boss-player { left: 50%; bottom: 8%; width: min(72vw, 50vh); translate: -50% 0; filter: brightness(0.12) drop-shadow(0 0 4px #ff3344) drop-shadow(0 0 30px #ff3344aa); animation: rise 1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--at) both; }
+  .boss-name { z-index: 2; left: 0; right: 0; bottom: 15%; display: flex; align-items: center; justify-content: center; gap: 0.25em; text-align: left; font-size: min(14vw, 13vh); text-shadow: 0 0.04em 0.25em #000, 0 0 0.6em #000; animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
+  .boss-name span { display: flex; flex-direction: column; }
+  .boss-name small { font-size: 0.4em; color: var(--rarity); }
+  .boss-entrance .walkout-skip { z-index: 3; bottom: 14vh; }
+  .boss-flash { background: radial-gradient(circle, #fff, #ff3344); }
 
   /* ---------- Lineup ---------- */
   .lineup { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.5rem; align-items: start; }
@@ -344,6 +390,10 @@
   50% { transform: translate(calc(var(--amp) * -0.5px), calc(var(--amp) * 0.4px)) rotate(calc(var(--amp) * -0.1deg)); }
   75% { transform: translate(calc(var(--amp) * -1px), calc(var(--amp) * -0.2px)) rotate(calc(var(--amp) * -0.28deg)); }
 }
+@keyframes quake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(4px, 3px); } }
+@keyframes badge-pulse { 50% { scale: 1.12; } }
+@keyframes rise { from { opacity: 0; transform: translateY(35%) scale(0.9); } 30% { opacity: 1; } }
+@keyframes ticker { to { transform: translateX(-50%); } }
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

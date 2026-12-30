@@ -64,6 +64,8 @@ export default function App() {
             onSellAll={game.sellAll}
             dailyReady={canClaim(save, today)}
             onAddTestCoins={game.addTestCoins}
+            onEmptyWallet={game.emptyWallet}
+            onResetFreePack={game.resetFreePack}
             onOpenDaily={() => setDailyOpen(true)}
             onViewCollection={() => setView('collection')}
           />

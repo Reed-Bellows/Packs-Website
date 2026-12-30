@@ -168,8 +168,16 @@ export const sound = {
     hiss(1.8, 1600, 900, 0.25)
     tone(90, 0, 0.8, 0.5, 'sine', 35)
   },
+  /** Two rising and falling wails, for the Boss warning. */
+  siren: () => {
+    for (let i = 0; i < 2; i++) {
+      tone(330, i * 0.6, 0.3, 0.16, 'sawtooth', 660)
+      tone(660, i * 0.6 + 0.3, 0.3, 0.16, 'sawtooth', 330)
+    }
+  },
   reveal: (rarity: Rarity) => {
-    const notes = [1, 2, 3, 5, 7][rarityRank(rarity)]
+    const notes = [1, 2, 3, 5, 7, 7][rarityRank(rarity)]
     for (let i = 0; i < notes; i++) tone(CHORD[i], i * 0.075, 0.45 + notes * 0.1, 0.13)
+    if (rarity === 'boss') tone(98, 0, 1.2, 0.4, 'sawtooth', 49) // a low growl under the chord
   },
 }

@@ -1,22 +1,65 @@
 import { describe, expect, it } from 'vitest'
-import { CARDS, RARITIES, RARITY_INFO } from '../data/cards'
+import { CARDS, RARITIES } from '../data/cards'
+import { PACKS, type PackType } from '../data/packs'
 import {
-  buyPack, canClaim, claimDaily, DAILY_REWARDS, localDate, PACK_PRICE, SELL_VALUE, sellAllSpares, sellSpare, spares,
-  type Save,
+  buyPack, canClaim, claimDaily, DAILY_REWARDS, FREE_PACK_MS, freePackIn, localDate, SELL_VALUE, sellAllSpares, sellSpare,
+  spares, STARTING_COINS, type Save,
 } from './economy'
-import { PACK_SIZE } from './openPack'
+import { openPack } from './openPack'
+import { seeded } from './seeded'
 
-const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lineup: {}, ...over })
+const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, lineup: {}, ...over })
 const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
+const basic = PACKS.basic
+const highStakes = PACKS['high-stakes']
+const NOW = 1_800_000_000_000
+
+/** What an average pack is worth when every card in it is a duplicate, as a share of its price. */
+const sellBack = (pack: PackType) => (pack.size * RARITIES.reduce((n, r) => n + pack.odds[r] * SELL_VALUE[r], 0)) / pack.price
 
 describe('balance', () => {
-  it('returns about 470% of the price when an average pack is all duplicates', () => {
-    const average = PACK_SIZE * RARITIES.reduce((n, r) => n + RARITY_INFO[r].odds * SELL_VALUE[r], 0)
-    expect(average / PACK_PRICE).toBeCloseTo(4.7, 1)
+  it('lets a basic pack of duplicates break even', () => {
+    expect(sellBack(basic)).toBeGreaterThan(0.95)
+    expect(sellBack(basic)).toBeLessThanOrEqual(1)
+  })
+  it('makes High Stakes a gamble: a loss on average, but a Boss is worth more than the pack', () => {
+    expect(sellBack(highStakes)).toBeLessThan(0.5)
+    expect(SELL_VALUE.boss).toBeGreaterThan(highStakes.price)
   })
   it('always gives enough for a pack each day', () => {
-    expect(Math.min(...DAILY_REWARDS)).toBeGreaterThanOrEqual(PACK_PRICE)
+    expect(Math.min(...DAILY_REWARDS)).toBeGreaterThanOrEqual(basic.price)
+  })
+  it('gives a new player a long first session before the safety net is needed', () => {
+    const rng = seeded(3)
+    const players = 300
+    let total = 0
+    for (let i = 0; i < players; i++)
+      for (let s = save({ coins: STARTING_COINS }); s.coins >= basic.price; total++)
+        s = sellAllSpares(buyPack(s, basic, openPack(basic, rng), NOW)!)
+    // About 22 packs on average; well over the handful that would make people leave.
+    expect(total / players).toBeGreaterThan(18)
+  })
+})
+
+describe('free pack', () => {
+  it('is ready for everyone straight away, rich or broke', () => {
+    expect(freePackIn(save({ coins: 0 }), NOW)).toBe(0)
+    expect(freePackIn(save({ coins: 50_000, owned: { [legendary.id]: 4 } }), NOW)).toBe(0)
+  })
+  it('comes every five minutes, and only for the basic pack', () => {
+    const got = buyPack(save(), basic, [common], NOW)!
+    expect(got).toMatchObject({ coins: 0, lastFreePack: NOW, owned: { [common.id]: 1 } })
+    expect(freePackIn(got, NOW + 1000)).toBe(FREE_PACK_MS - 1000)
+    expect(buyPack(got, basic, [common], NOW + FREE_PACK_MS - 1)).toBeNull()
+    expect(buyPack(got, basic, [common], NOW + FREE_PACK_MS)).not.toBeNull()
+    expect(buyPack(save(), highStakes, [common], NOW)).toBeNull()
+  })
+  it('is used before any coins are spent', () => {
+    expect(buyPack(save({ coins: basic.price }), basic, [common], NOW)).toMatchObject({ coins: basic.price, lastFreePack: NOW })
+  })
+  it('waits out the timer after a clock is set back', () => {
+    expect(freePackIn(save({ lastFreePack: NOW }), NOW - 60_000)).toBe(FREE_PACK_MS)
   })
 })
 
@@ -42,8 +85,11 @@ describe('daily reward', () => {
 
 describe('packs and selling', () => {
   it('charges for a pack, and refuses without enough coins', () => {
-    expect(buyPack(save({ coins: PACK_PRICE }), [common, common])).toMatchObject({ coins: 0, owned: { [common.id]: 2 } })
-    expect(buyPack(save({ coins: PACK_PRICE - 1 }), [common])).toBeNull()
+    const waiting = { lastFreePack: NOW } // free pack already taken
+    expect(buyPack(save({ ...waiting, coins: basic.price }), basic, [common, common], NOW)).toMatchObject({ coins: 0, owned: { [common.id]: 2 } })
+    expect(buyPack(save({ coins: highStakes.price }), highStakes, [common], NOW)).toMatchObject({ coins: 0 })
+    expect(buyPack(save({ coins: highStakes.price - 1 }), highStakes, [common], NOW)).toBeNull()
+    expect(buyPack(save({ ...waiting, coins: basic.price - 1 }), basic, [common], NOW)).toBeNull()
   })
   it('sells only spares and always keeps one', () => {
     const s = save({ owned: { [common.id]: 3, [legendary.id]: 2 } })
