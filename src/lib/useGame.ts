@@ -3,10 +3,12 @@ import { CARDS, type Card } from '../data/cards'
 import {
   buyPack, claimDaily, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
 } from '../game/economy'
+import { bestLineup, cleanLineup, setSlot, type SlotId } from '../game/lineup'
 import { readItem, writeItem } from './storage'
 
 const COLLECTION_KEY = 'fourth-and-foil:collection:v1'
 const WALLET_KEY = 'fourth-and-foil:wallet:v1'
+const LINEUP_KEY = 'fourth-and-foil:lineup:v1'
 
 function readObject(key: string): Record<string, unknown> {
   try {
@@ -34,10 +36,12 @@ function load(): Save {
     coins: count(wallet.coins, STARTING_COINS),
     claims: count(wallet.claims, 0),
     lastClaim: typeof lastClaim === 'string' && /^\d{4}-\d\d-\d\d$/.test(lastClaim) ? lastClaim : '',
+    lineup: cleanLineup(readObject(LINEUP_KEY), owned),
   }
 }
 
-function store({ owned, ...wallet }: Save) {
+function store({ owned, lineup, ...wallet }: Save) {
+  writeItem(LINEUP_KEY, JSON.stringify(lineup))
   writeItem(COLLECTION_KEY, JSON.stringify(owned))
   writeItem(WALLET_KEY, JSON.stringify(wallet))
 }
@@ -73,6 +77,8 @@ export function useGame() {
     claim: () => update((s) => claimDaily(s, localDate())),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),
+    setSlot: (id: SlotId, card: Card | null) => update((s) => ({ ...s, lineup: setSlot(s.lineup, id, card) })),
+    pickBest: () => update((s) => ({ ...s, lineup: bestLineup(s.owned) })),
     /** Development only. */
     addTestCoins: () => update((s) => ({ ...s, coins: s.coins + 1000 })),
   }), [update])

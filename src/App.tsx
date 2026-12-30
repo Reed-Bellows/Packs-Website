@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Coins } from './components/Coins'
 import { CollectionView } from './components/CollectionView'
 import { DailyReward } from './components/DailyReward'
+import { LineupView } from './components/LineupView'
 import { PackOpener } from './components/PackOpener'
 import { isMuted, setMuted } from './lib/sound'
 import { useGame } from './lib/useGame'
 import { canClaim } from './game/economy'
 
-type View = 'packs' | 'collection'
+type View = 'packs' | 'collection' | 'lineup'
 
 export default function App() {
   const [view, setView] = useState<View>('packs')
@@ -29,7 +30,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="relative z-20 flex items-center gap-2 px-4 py-3 sm:px-8">
+      <header className="relative z-20 flex items-center gap-1 px-3 py-3 sm:gap-2 sm:px-8">
         <h1 className="display mr-auto text-2xl whitespace-nowrap sm:text-3xl" aria-label="Fourth & Foil">
           <span className="hidden sm:inline">Fourth <span className="text-flag">&amp;</span> Foil</span>
           <span className="sm:hidden">4<span className="text-flag">&amp;</span>F</span>
@@ -37,8 +38,9 @@ export default function App() {
         <nav className="flex" aria-label="Main">
           {tab('packs', 'Packs')}
           {tab('collection', 'Collection')}
+          {tab('lineup', 'Lineup')}
         </nav>
-        <span key={save.coins} className="balance"><Coins amount={save.coins} /></span>
+        <span key={save.coins} className="balance"><Coins amount={save.coins} compact /></span>
         <button
           type="button"
           className="nav-tab"
@@ -55,7 +57,7 @@ export default function App() {
         </button>
       </header>
       <main className="flex flex-1 flex-col">
-        {view === 'packs' ? (
+        {view === 'packs' && (
           <PackOpener
             save={save}
             onBuy={game.buy}
@@ -65,7 +67,11 @@ export default function App() {
             onOpenDaily={() => setDailyOpen(true)}
             onViewCollection={() => setView('collection')}
           />
-        ) : (
+        )}
+        {view === 'lineup' && (
+          <LineupView save={save} onSetSlot={game.setSlot} onPickBest={game.pickBest} onOpenPacks={() => setView('packs')} />
+        )}
+        {view === 'collection' && (
           <CollectionView save={save} onSell={game.sell} onSellAll={game.sellAll} onOpenPacks={() => setView('packs')} />
         )}
       </main>

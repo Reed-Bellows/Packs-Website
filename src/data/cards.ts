@@ -79,3 +79,5 @@ export const CARDS: readonly Card[] = [
   special('frozen-field', 'winterbourne', 'Cold Front', 'epic', 14),
   special('frozen-field', 'halvorsen', 'Cold Front', 'rare', 8),
 ]
+
+export const CARDS_BY_ID: ReadonlyMap<string, Card> = new Map(CARDS.map((c) => [c.id, c]))

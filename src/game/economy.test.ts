@@ -6,7 +6,7 @@ import {
 } from './economy'
 import { PACK_SIZE } from './openPack'
 
-const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', ...over })
+const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lineup: {}, ...over })
 const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
 

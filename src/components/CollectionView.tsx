@@ -1,3 +1,4 @@
+import { useReducedMotion } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { CARDS, RARITIES, RARITY_INFO, type Card } from '../data/cards'
 import { SET_IDS, SETS } from '../data/sets'
@@ -15,6 +16,7 @@ interface Props {
 
 export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) {
   const { owned } = save
+  const reduced = useReducedMotion()
   const extra = spares(owned)
   const found = CARDS.filter((c) => owned[c.id]).length
 
@@ -36,10 +38,26 @@ export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) 
       </div>
       <progress className="progress" value={found} max={CARDS.length} aria-label="Collection progress" />
 
+      <nav className="set-nav" aria-label="Card sets">
+        {SET_IDS.map((set) => {
+          const inSet = CARDS.filter((c) => c.set === set)
+          return (
+            <button
+              key={set}
+              type="button"
+              className="btn-small"
+              onClick={() => document.getElementById(`set-${set}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
+            >
+              {SETS[set].name} <span className="text-chalk/75">{inSet.filter((c) => owned[c.id]).length}/{inSet.length}</span>
+            </button>
+          )
+        })}
+      </nav>
+
       {SET_IDS.map((set) => {
         const inSet = CARDS.filter((c) => c.set === set)
         return (
-          <section key={set} className="mt-12">
+          <section key={set} id={`set-${set}`} className="set-section">
             <h3 className="display text-4xl">
               {SETS[set].name}{' '}
               <span className="text-chalk/65">{inSet.filter((c) => owned[c.id]).length}/{inSet.length}</span>

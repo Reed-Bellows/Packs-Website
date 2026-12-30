@@ -1,4 +1,5 @@
 import { CARDS, type Card, type Rarity } from '../data/cards'
+import type { Lineup } from './lineup'
 
 // Coins are play money: they are only ever earned in the game and can't be bought or cashed out.
 export const PACK_PRICE = 100
@@ -30,6 +31,7 @@ export interface Save {
   claims: number
   /** Local date of the last claim as YYYY-MM-DD, or '' if never. */
   lastClaim: string
+  lineup: Lineup
 }
 
 /** The player's local calendar date. YYYY-MM-DD sorts correctly as plain text. */
