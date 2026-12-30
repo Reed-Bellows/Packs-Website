@@ -6,7 +6,7 @@ import { LineupView } from './components/LineupView'
 import { PackOpener } from './components/PackOpener'
 import { isMuted, setMuted } from './lib/sound'
 import { useGame } from './lib/useGame'
-import { canClaim } from './game/economy'
+import { canClaim, claimable } from './game/economy'
 
 type View = 'packs' | 'collection' | 'lineup'
 
@@ -17,7 +17,8 @@ export default function App() {
   const game = useGame()
   const { save, today } = game
 
-  const tab = (id: View, label: string) => (
+  const ready = claimable(save).length
+  const tab = (id: View, label: string, badge = 0) => (
     <button
       type="button"
       onClick={() => setView(id)}
@@ -25,6 +26,7 @@ export default function App() {
       className="nav-tab"
     >
       {label}
+      {badge > 0 && <span className="nav-badge" aria-label={`, ${badge} milestones ready to claim`}>{badge}</span>}
     </button>
   )
 
@@ -37,7 +39,7 @@ export default function App() {
         </h1>
         <nav className="flex" aria-label="Main">
           {tab('packs', 'Packs')}
-          {tab('collection', 'Collection')}
+          {tab('collection', 'Collection', ready)}
           {tab('lineup', 'Lineup')}
         </nav>
         <span key={save.coins} className="balance"><Coins amount={save.coins} compact /></span>
@@ -74,7 +76,14 @@ export default function App() {
           <LineupView save={save} onSetSlot={game.setSlot} onPickBest={game.pickBest} onOpenPacks={() => setView('packs')} />
         )}
         {view === 'collection' && (
-          <CollectionView save={save} onSell={game.sell} onSellAll={game.sellAll} onOpenPacks={() => setView('packs')} />
+          <CollectionView
+            save={save}
+            onSell={game.sell}
+            onSellAll={game.sellAll}
+            onClaim={game.claimMilestone}
+            onClaimAll={game.claimAllMilestones}
+            onOpenPacks={() => setView('packs')}
+          />
         )}
       </main>
       {dailyOpen && <DailyReward save={save} today={today} onClaim={game.claim} onClose={() => setDailyOpen(false)} />}

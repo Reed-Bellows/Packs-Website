@@ -28,7 +28,7 @@ export const PACKS: Record<PackId, PackType> = {
     name: 'High Stakes',
     price: 1000,
     size: 3,
-    odds: { common: 0.3, uncommon: 0.25, rare: 0.25, epic: 0.12, legendary: 0.06, boss: 0.02 },
+    odds: { common: 0.15, uncommon: 0.2, rare: 0.3, epic: 0.18, legendary: 0.12, boss: 0.05 },
   },
 }
 

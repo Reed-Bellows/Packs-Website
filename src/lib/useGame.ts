@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CARDS, type Card } from '../data/cards'
+import { MILESTONES_BY_ID } from '../data/milestones'
 import { PACKS, type PackId } from '../data/packs'
 import {
-  buyPack, claimDaily, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
+  buyPack, claimAllMilestones, claimDaily, claimMilestone, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
 } from '../game/economy'
 import { bestLineup, cleanLineup, setSlot, type SlotId } from '../game/lineup'
 import { readItem, writeItem } from './storage'
@@ -39,6 +40,10 @@ function load(): Save {
     lastClaim: typeof lastClaim === 'string' && /^\d{4}-\d\d-\d\d$/.test(lastClaim) ? lastClaim : '',
     // Never in the future, so a clock that was set back can't hold the free pack hostage.
     lastFreePack: Math.min(count(wallet.lastFreePack, 0), Date.now()),
+    claimed: Array.isArray(wallet.claimed)
+      ? [...new Set(wallet.claimed.filter((id): id is string => typeof id === 'string' && MILESTONES_BY_ID.has(id)))]
+      : [],
+    freeHighStakes: count(wallet.freeHighStakes, 0),
     lineup: cleanLineup(readObject(LINEUP_KEY), owned),
   }
 }
@@ -78,6 +83,8 @@ export function useGame() {
   const actions = useMemo(() => ({
     buy: (pack: PackId, cards: Card[]) => update((s) => buyPack(s, PACKS[pack], cards, Date.now())),
     claim: () => update((s) => claimDaily(s, localDate())),
+    claimMilestone: (id: string) => update((s) => claimMilestone(s, id)),
+    claimAllMilestones: () => update(claimAllMilestones),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),
     setSlot: (id: SlotId, card: Card | null) => update((s) => ({ ...s, lineup: setSlot(s.lineup, id, card) })),

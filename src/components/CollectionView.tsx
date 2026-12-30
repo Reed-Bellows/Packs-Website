@@ -5,16 +5,19 @@ import { SET_IDS, SETS } from '../data/sets'
 import { SELL_VALUE, spares, type Save } from '../game/economy'
 import { sound } from '../lib/sound'
 import { Coins } from './Coins'
+import { Milestones } from './Milestones'
 import { PlayerCard, Tilt } from './PlayerCard'
 
 interface Props {
   save: Save
   onSell: (card: Card) => void
   onSellAll: () => void
+  onClaim: (id: string) => void
+  onClaimAll: () => void
   onOpenPacks: () => void
 }
 
-export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) {
+export function CollectionView({ save, onSell, onSellAll, onClaim, onClaimAll, onOpenPacks }: Props) {
   const { owned } = save
   const reduced = useReducedMotion()
   const extra = spares(owned)
@@ -37,6 +40,8 @@ export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) 
         </div>
       </div>
       <progress className="progress" value={found} max={CARDS.length} aria-label="Collection progress" />
+
+      <Milestones save={save} onClaim={onClaim} onClaimAll={onClaimAll} />
 
       <nav className="set-nav" aria-label="Card sets">
         {SET_IDS.map((set) => {

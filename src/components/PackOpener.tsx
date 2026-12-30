@@ -4,7 +4,9 @@ import { createPortal } from 'react-dom'
 import {
   RARITIES, RARITY_INFO, rarityRank, type Card, type Rarity,
 } from '../data/cards'
+import { isReached, MILESTONES } from '../data/milestones'
 import { PACK_IDS, PACKS, type PackId } from '../data/packs'
+import type { Collection } from '../game/economy'
 import { SET_IDS, SETS } from '../data/sets'
 import { openPack, type Guarantee } from '../game/openPack'
 import { sound } from '../lib/sound'
@@ -80,6 +82,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   const timers = useRef<number[]>([])
   const done = useRef(new Set<number>())
   const settledAt = useRef(0)
+  const ownedBefore = useRef<Collection>({}) // the collection before the open pack, to spot milestones it reached
 
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -110,6 +113,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   const opened = () => {
     // Paid for and saved the moment it tears, so leaving mid-reveal never loses cards.
     // Test packs are free and aren't kept.
+    ownedBefore.current = owned
     if (!testPull && !onBuy(pack.type, pack.cards)) {
       newPack()
       return
@@ -152,7 +156,8 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
 
   const isOpen = pulls.length > 0
   const freeIn = freePackIn(save, useNow())
-  const free = !testPull && pack.type === 'basic' && freeIn === 0
+  const freeHs = save.freeHighStakes
+  const free = !testPull && (pack.type === 'basic' ? freeIn === 0 : freeHs > 0)
   const locked = !testPull && coins < kind.price && !free
   const freeNote = freeIn === 0
     ? <p>A free basic pack is ready</p>
@@ -169,6 +174,10 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   const BigPull = bigCard && animationFor(bigCard)
   const charge = bigCard?.rarity !== 'epic' ? undefined : big !== null && flipped.includes(big) ? 'released' : 'building'
   const allFlipped = isOpen && flipped.length === pulls.length
+  // Shown once every card is face up, so it never gives away what's still hidden.
+  const reached = allFlipped && !testPull
+    ? MILESTONES.filter((m) => !save.claimed.includes(m.id) && isReached(m, owned) && !isReached(m, ownedBefore.current))
+    : []
 
   return (
     <section className="stage" style={{ '--stage': latest ? colorOf(latest) : '#ffd23f' } as CSSProperties}>
@@ -192,7 +201,8 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
                   onClick={() => { if (pack.type !== id) newPack(testPull, id) }}
                 >
                   {PACKS[id].name}{' '}
-                  {id === 'basic' && freeIn === 0 && !testPull ? <span className="free-tag">Free</span> : <Coins amount={PACKS[id].price} />}
+                  {testPull || (id === 'basic' ? freeIn > 0 : freeHs === 0) ? <Coins amount={PACKS[id].price} />
+                    : <span className="free-tag">Free{id === 'high-stakes' && freeHs > 1 ? ` ×${freeHs}` : ''}</span>}
                 </button>
               ))}
             </div>
@@ -209,7 +219,10 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
               <div className="pack-hint">
                 <p className="text-lg font-semibold">Drag across the top to tear, or tap the pack</p>
                 <p className="flex items-center gap-2">
-                  {testPull ? 'Test pack: free' : free ? 'Free pack! Another one unlocks every 5 minutes' : <><Coins amount={kind.price} /> per pack, {kind.size} cards</>}
+                  {testPull ? 'Test pack: free'
+                    : !free ? <><Coins amount={kind.price} /> per pack, {kind.size} cards</>
+                    : pack.type === 'basic' ? 'Free pack! Another one unlocks every 5 minutes'
+                    : `Free from a milestone${freeHs > 1 ? `: ${freeHs} left` : ''}`}
                 </p>
                 {!testPull && !free && freeNote}
               </div>
@@ -282,6 +295,16 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
                 )
               })}
             </ul>
+
+            {reached.length > 0 && (
+              <div className="milestone-banner" role="status">
+                <p>
+                  <b className="display">Milestone reached</b>{' '}
+                  {reached.map((m) => m.name).join(', ')}
+                </p>
+                <button type="button" className="btn-small" data-ready onClick={onViewCollection}>Claim in Collection</button>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-center gap-3">
               {allFlipped ? (

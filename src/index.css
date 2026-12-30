@@ -330,6 +330,22 @@
     .lineup-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
   }
 
+  /* ---------- Milestones ---------- */
+  .milestones { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 2rem; }
+  .milestone-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0.8rem; width: 100%; }
+  .milestone { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1rem 1rem; background: #0f1d18; border: 2px solid transparent; border-radius: 10px; }
+  .milestone .progress { margin-top: 0.5rem; }
+  .milestone[data-state='ready'] { border-color: var(--color-flag); background: #ffd23f14; }
+  .milestone[data-state='claimed'] { opacity: 0.55; }
+  .milestone-group { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(243 240 228 / 0.6); }
+  .milestone-name { font-size: 1.1rem; }
+  .milestone-detail { font-size: 0.9rem; color: rgb(243 240 228 / 0.75); }
+  .milestone-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 40px; margin-top: 0.4rem; }
+  .hs-tag { padding: 0.1rem 0.5rem; font-size: 0.85rem; font-weight: 600; color: #fff; background: #c4172a; border-radius: 4px; }
+  .milestone-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.6rem 1rem; background: #08110ee6; border: 2px solid var(--color-flag); border-radius: 10px; animation: slam-in 0.3s ease-out both; }
+  .milestone-banner b { font-size: 1.3rem; color: var(--color-flag); }
+  .nav-badge { display: inline-block; min-width: 1.4em; margin-left: 0.35rem; padding: 0 0.3em; font-size: 0.8rem; line-height: 1.4; text-align: center; color: var(--color-night); background: var(--color-flag); border-radius: 999px; }
+
   /* ---------- Collection ---------- */
   .progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 1rem; border: 0; border-radius: 8px; overflow: hidden; background: #f3f0e41f; }
   .progress::-webkit-progress-bar { background: transparent; }

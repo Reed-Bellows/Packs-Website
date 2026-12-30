@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { CARDS, RARITIES } from '../data/cards'
 import { PACKS, type PackType } from '../data/packs'
+import { MILESTONES, MILESTONES_BY_ID } from '../data/milestones'
 import {
-  buyPack, canClaim, claimDaily, DAILY_REWARDS, FREE_PACK_MS, freePackIn, localDate, SELL_VALUE, sellAllSpares, sellSpare,
+  buyPack, canClaim, claimable, claimAllMilestones, claimMilestone, claimDaily, DAILY_REWARDS, FREE_PACK_MS, freePackIn, localDate, SELL_VALUE, sellAllSpares, sellSpare,
   spares, STARTING_COINS, type Save,
 } from './economy'
 import { openPack } from './openPack'
 import { seeded } from './seeded'
 
-const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, lineup: {}, ...over })
+const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, claimed: [], freeHighStakes: 0, lineup: {}, ...over })
 const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
 const basic = PACKS.basic
@@ -24,7 +25,7 @@ describe('balance', () => {
     expect(sellBack(basic)).toBeLessThanOrEqual(1)
   })
   it('makes High Stakes a gamble: a loss on average, but a Boss is worth more than the pack', () => {
-    expect(sellBack(highStakes)).toBeLessThan(0.5)
+    expect(sellBack(highStakes)).toBeLessThan(0.75)
     expect(SELL_VALUE.boss).toBeGreaterThan(highStakes.price)
   })
   it('always gives enough for a pack each day', () => {
@@ -98,5 +99,45 @@ describe('packs and selling', () => {
     const one = save({ owned: { [common.id]: 1 } })
     expect(sellSpare(one, common)).toBe(one)
     expect(sellSpare(s, legendary)).toMatchObject({ coins: SELL_VALUE.legendary, owned: { [legendary.id]: 1 } })
+  })
+})
+
+describe('milestones', () => {
+  const allOwned = Object.fromEntries(CARDS.map((c) => [c.id, 1]))
+  it('has unique ids, and each one can be reached', () => {
+    expect(new Set(MILESTONES.map((m) => m.id)).size).toBe(MILESTONES.length)
+    expect(claimable(save({ owned: allOwned }))).toHaveLength(MILESTONES.length)
+    expect(claimable(save())).toEqual([])
+  })
+  it('pays a reached milestone once, in coins or High Stakes packs', () => {
+    const owned = Object.fromEntries(CARDS.slice(0, 10).map((c) => [c.id, 1]))
+    const once = claimMilestone(save({ owned }), 'cards-10')
+    expect(once).toMatchObject({ coins: MILESTONES_BY_ID.get('cards-10')!.reward.coins, claimed: ['cards-10'] })
+    expect(claimMilestone(once, 'cards-10')).toBe(once)
+    expect(claimMilestone(save({ owned }), 'cards-20').claimed).toEqual([])
+    expect(claimMilestone(save({ owned: allOwned }), 'cards-all').freeHighStakes).toBe(3)
+  })
+  it('gives a team with a Boss two goals: without the Boss, and with it', () => {
+    const noBoss = Object.fromEntries(CARDS.filter((c) => c.rarity !== 'boss').map((c) => [c.id, 1]))
+    const roster = MILESTONES_BY_ID.get('team-comets-roster')!
+    const full = MILESTONES_BY_ID.get('team-comets')!
+    expect(roster.have(noBoss)).toBe(roster.need)
+    expect(full.have(noBoss)).toBe(full.need - 1)
+    expect(full.have(allOwned)).toBe(full.need)
+    // A team with no Boss has just the one.
+    expect(MILESTONES_BY_ID.has('team-lanterns')).toBe(true)
+    expect(MILESTONES_BY_ID.has('team-lanterns-roster')).toBe(false)
+    expect(MILESTONES.filter((m) => m.group === 'teams')).toHaveLength(13)
+  })
+  it('lets players from before milestones existed claim everything they already reached', () => {
+    const veteran = claimAllMilestones(save({ owned: allOwned }))
+    expect(veteran.claimed).toHaveLength(MILESTONES.length)
+    const coins = MILESTONES.reduce((n, m) => n + (m.reward.coins ?? 0), 0)
+    const packs = MILESTONES.reduce((n, m) => n + (m.reward.highStakes ?? 0), 0)
+    expect(veteran).toMatchObject({ coins, freeHighStakes: packs })
+  })
+  it('opens a won High Stakes pack before spending coins', () => {
+    const got = buyPack(save({ coins: highStakes.price, freeHighStakes: 2 }), highStakes, [common], NOW)
+    expect(got).toMatchObject({ coins: highStakes.price, freeHighStakes: 1 })
   })
 })
