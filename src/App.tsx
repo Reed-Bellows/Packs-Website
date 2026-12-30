@@ -1,15 +1,20 @@
 import { useState } from 'react'
+import { Coins } from './components/Coins'
 import { CollectionView } from './components/CollectionView'
+import { DailyReward } from './components/DailyReward'
 import { PackOpener } from './components/PackOpener'
 import { isMuted, setMuted } from './lib/sound'
-import { useCollection } from './lib/storage'
+import { useGame } from './lib/useGame'
+import { canClaim } from './game/economy'
 
 type View = 'packs' | 'collection'
 
 export default function App() {
   const [view, setView] = useState<View>('packs')
   const [mute, setMute] = useState(isMuted)
-  const { owned, add } = useCollection()
+  const [dailyOpen, setDailyOpen] = useState(false)
+  const game = useGame()
+  const { save, today } = game
 
   const tab = (id: View, label: string) => (
     <button
@@ -25,13 +30,15 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="relative z-20 flex items-center gap-2 px-4 py-3 sm:px-8">
-        <h1 className="display mr-auto text-2xl whitespace-nowrap sm:text-3xl">
-          Fourth <span className="text-flag">&amp;</span> Foil
+        <h1 className="display mr-auto text-2xl whitespace-nowrap sm:text-3xl" aria-label="Fourth & Foil">
+          <span className="hidden sm:inline">Fourth <span className="text-flag">&amp;</span> Foil</span>
+          <span className="sm:hidden">4<span className="text-flag">&amp;</span>F</span>
         </h1>
         <nav className="flex" aria-label="Main">
           {tab('packs', 'Packs')}
           {tab('collection', 'Collection')}
         </nav>
+        <span key={save.coins} className="balance"><Coins amount={save.coins} /></span>
         <button
           type="button"
           className="nav-tab"
@@ -49,11 +56,19 @@ export default function App() {
       </header>
       <main className="flex flex-1 flex-col">
         {view === 'packs' ? (
-          <PackOpener owned={owned} onPull={add} onViewCollection={() => setView('collection')} />
+          <PackOpener
+            save={save}
+            onBuy={game.buy}
+            onSellAll={game.sellAll}
+            dailyReady={canClaim(save, today)}
+            onOpenDaily={() => setDailyOpen(true)}
+            onViewCollection={() => setView('collection')}
+          />
         ) : (
-          <CollectionView owned={owned} onOpenPacks={() => setView('packs')} />
+          <CollectionView save={save} onSell={game.sell} onSellAll={game.sellAll} onOpenPacks={() => setView('packs')} />
         )}
       </main>
+      {dailyOpen && <DailyReward save={save} today={today} onClaim={game.claim} onClose={() => setDailyOpen(false)} />}
     </div>
   )
 }

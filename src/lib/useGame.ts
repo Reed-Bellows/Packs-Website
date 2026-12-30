@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CARDS, type Card } from '../data/cards'
+import {
+  buyPack, claimDaily, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
+} from '../game/economy'
+import { readItem, writeItem } from './storage'
+
+const COLLECTION_KEY = 'fourth-and-foil:collection:v1'
+const WALLET_KEY = 'fourth-and-foil:wallet:v1'
+
+function readObject(key: string): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(readItem(key) ?? '{}')
+    return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+const count = (v: unknown, fallback: number) =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : fallback
+
+function load(): Save {
+  const cards = readObject(COLLECTION_KEY)
+  const wallet = readObject(WALLET_KEY)
+  const owned: Collection = {}
+  for (const { id } of CARDS) {
+    const n = count(cards[id], 0)
+    if (n > 0) owned[id] = n
+  }
+  const { lastClaim } = wallet
+  return {
+    owned,
+    coins: count(wallet.coins, STARTING_COINS),
+    claims: count(wallet.claims, 0),
+    lastClaim: typeof lastClaim === 'string' && /^\d{4}-\d\d-\d\d$/.test(lastClaim) ? lastClaim : '',
+  }
+}
+
+function store({ owned, ...wallet }: Save) {
+  writeItem(COLLECTION_KEY, JSON.stringify(owned))
+  writeItem(WALLET_KEY, JSON.stringify(wallet))
+}
+
+/** The player's saved game, plus today's date so the daily reward unlocks at midnight. */
+export function useGame() {
+  const [save, setSave] = useState(load)
+  const [today, setToday] = useState(() => localDate())
+
+  useEffect(() => {
+    const tick = () => setToday(localDate())
+    const sync = () => setSave(load()) // another tab changed the save
+    const timer = setInterval(tick, 30_000)
+    document.addEventListener('visibilitychange', tick)
+    addEventListener('storage', sync)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+      removeEventListener('storage', sync)
+    }
+  }, [])
+
+  /** Applies a change to the latest stored save, so two open tabs can't spend the same coins. */
+  const update = useCallback((change: (s: Save) => Save | null): boolean => {
+    const next = change(load())
+    if (next) store(next)
+    setSave(next ?? load())
+    return next !== null
+  }, [])
+
+  const actions = useMemo(() => ({
+    buy: (cards: Card[]) => update((s) => buyPack(s, cards)),
+    claim: () => update((s) => claimDaily(s, localDate())),
+    sell: (card: Card) => update((s) => sellSpare(s, card)),
+    sellAll: () => update(sellAllSpares),
+  }), [update])
+
+  return { save, today, ...actions }
+}

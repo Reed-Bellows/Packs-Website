@@ -32,7 +32,7 @@ function Wrapper({ clip }: { clip: string }) {
 }
 
 /** Sealed pack. Drag across the top to tear it, or tap / press Enter to have it torn for you. */
-export function FoilPack({ onOpened }: { onOpened: () => void }) {
+export function FoilPack({ locked, onOpened }: { locked: boolean; onOpened: () => void }) {
   const reduced = useReducedMotion()
   const root = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
@@ -75,7 +75,7 @@ export function FoilPack({ onOpened }: { onOpened: () => void }) {
   }
 
   const down = (e: PointerEvent) => {
-    if (e.button !== 0 || done.current) return
+    if (e.button !== 0 || done.current || locked) return
     e.currentTarget.setPointerCapture(e.pointerId)
     tear.stop()
     dragged.current = false
@@ -109,6 +109,7 @@ export function FoilPack({ onOpened }: { onOpened: () => void }) {
       ref={root}
       type="button"
       className="pack"
+      disabled={locked}
       aria-label="Tear open the pack"
       onPointerDown={down}
       onPointerMove={move}
@@ -123,7 +124,7 @@ export function FoilPack({ onOpened }: { onOpened: () => void }) {
       exit={reduced ? { opacity: 0, transition: { duration: 0.1 } } : { scale: 1.25, opacity: 0, transition: { duration: 0.22 } }}
       transition={reduced ? { duration: 0.15 } : { type: 'spring', stiffness: 160, damping: 18 }}
     >
-      <div className={tearing ? '' : 'pack-float'}>
+      <div className={tearing || locked ? '' : 'pack-float'}>
         <motion.div className="pack-shake" style={{ x: shakeX, rotate: shakeR }}>
           <motion.div className="pack-beam" style={{ opacity: beam }} />
           <Wrapper clip={BODY_CLIP} />

@@ -1,10 +1,21 @@
 import type { CSSProperties } from 'react'
-import { CARDS, RARITIES, RARITY_INFO } from '../data/cards'
+import { CARDS, RARITIES, RARITY_INFO, type Card } from '../data/cards'
 import { SETS } from '../data/sets'
-import type { Collection } from '../lib/storage'
+import { SELL_VALUE, spares, type Save } from '../game/economy'
+import { sound } from '../lib/sound'
+import { Coins } from './Coins'
 import { PlayerCard, Tilt } from './PlayerCard'
 
-export function CollectionView({ owned, onOpenPacks }: { owned: Collection; onOpenPacks: () => void }) {
+interface Props {
+  save: Save
+  onSell: (card: Card) => void
+  onSellAll: () => void
+  onOpenPacks: () => void
+}
+
+export function CollectionView({ save, onSell, onSellAll, onOpenPacks }: Props) {
+  const { owned } = save
+  const extra = spares(owned)
   const found = CARDS.filter((c) => owned[c.id]).length
 
   return (
@@ -14,7 +25,14 @@ export function CollectionView({ owned, onOpenPacks }: { owned: Collection; onOp
           <h2 className="display text-5xl">{SETS['series-one'].name}</h2>
           <p className="text-chalk/75">{found} of {CARDS.length} cards collected</p>
         </div>
-        <button type="button" className="btn" onClick={onOpenPacks}>Open packs</button>
+        <div className="flex flex-wrap items-center gap-3">
+          {extra.count > 0 && (
+            <button type="button" className="btn-small" onClick={() => { onSellAll(); sound.coins() }}>
+              Sell {extra.count} {extra.count === 1 ? 'duplicate' : 'duplicates'} <Coins amount={extra.value} />
+            </button>
+          )}
+          <button type="button" className="btn" onClick={onOpenPacks}>Open packs</button>
+        </div>
       </div>
       <progress className="progress" value={found} max={CARDS.length} aria-label="Collection progress" />
 
@@ -32,7 +50,19 @@ export function CollectionView({ owned, onOpenPacks }: { owned: Collection; onOp
                   {owned[card.id] ? (
                     <>
                       <Tilt><PlayerCard card={card} /></Tilt>
-                      {owned[card.id] > 1 && <span className="count display">×{owned[card.id]}</span>}
+                      {owned[card.id] > 1 && (
+                        <>
+                          <span className="count display">×{owned[card.id]}</span>
+                          <button
+                            type="button"
+                            className="btn-small sell"
+                            aria-label={`Sell one spare ${card.player.first} ${card.player.last} for ${SELL_VALUE[rarity]} coins`}
+                            onClick={() => { onSell(card); sound.coins() }}
+                          >
+                            Sell 1 <Coins amount={SELL_VALUE[rarity]} />
+                          </button>
+                        </>
+                      )}
                     </>
                   ) : (
                     <div className="missing display">

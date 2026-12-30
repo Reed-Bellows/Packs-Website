@@ -6,16 +6,21 @@ import {
 } from '../data/cards'
 import { openPack } from '../game/openPack'
 import { sound } from '../lib/sound'
-import type { Collection } from '../lib/storage'
+import { PACK_PRICE, spares, type Save } from '../game/economy'
 import { SET_ANIMATIONS } from '../sets'
+import { Coins } from './Coins'
 import { FoilPack } from './FoilPack'
 import { Particles, type ParticlesHandle } from './Particles'
 import { CardBack, PlayerCard, Tilt } from './PlayerCard'
 
 interface Pull { card: Card; isNew: boolean }
 interface Props {
-  owned: Collection
-  onPull: (cards: Card[]) => void
+  save: Save
+  /** Pays for the pack and saves its cards. False if there weren't enough coins. */
+  onBuy: (cards: Card[]) => boolean
+  onSellAll: () => void
+  dailyReady: boolean
+  onOpenDaily: () => void
   onViewCollection: () => void
 }
 
@@ -25,7 +30,8 @@ const describe = ({ player, overall, rarity }: Card) =>
 const CONFETTI: Record<Rarity, number> = { common: 0, uncommon: 18, rare: 50, epic: 130, legendary: 260 }
 const POP_MS = 700
 
-export function PackOpener({ owned, onPull, onViewCollection }: Props) {
+export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, onViewCollection }: Props) {
+  const { owned, coins } = save
   const reduced = useReducedMotion()
   const [testRarity, setTestRarity] = useState<Rarity>()
   const [pack, setPack] = useState(() => ({ id: 0, cards: openPack() }))
@@ -70,14 +76,18 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
   }
 
   const opened = () => {
+    // Paid for and saved the moment it tears, so leaving mid-reveal never loses cards.
+    // Test packs are free and aren't kept.
+    if (!testRarity && !onBuy(pack.cards)) {
+      newPack()
+      return
+    }
     const seen = new Set(Object.keys(owned))
     setPulls(pack.cards.map((card) => {
       const isNew = !seen.has(card.id)
       seen.add(card.id)
       return { card, isNew }
     }))
-    // Saved the moment it tears, so leaving mid-reveal never loses cards. Test packs aren't kept.
-    if (!testRarity) onPull(pack.cards)
     sound.burst()
     burst(stage.current, ['#ffd23f', '#fff6cf', '#ffffff'], 170, 1100)
     settledAt.current = performance.now() + (reduced ? 0 : POP_MS)
@@ -109,6 +119,13 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
   }
 
   const isOpen = pulls.length > 0
+  const locked = !testRarity && coins < PACK_PRICE
+  const extra = spares(owned)
+  const sellButton = extra.count > 0 && (
+    <button type="button" className="btn-small" onClick={() => { onSellAll(); sound.coins() }}>
+      Sell {extra.count} {extra.count === 1 ? 'duplicate' : 'duplicates'} <Coins amount={extra.value} />
+    </button>
+  )
   const latest = flipped.length ? pulls[flipped[flipped.length - 1]].card : undefined
   const bigCard = big === null ? undefined : pulls[big].card
   const bigTarget = big === null ? null : slots.current[big]
@@ -129,13 +146,28 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
         {!isOpen && (
           <>
             <AnimatePresence mode="wait">
-              <FoilPack key={pack.id} onOpened={opened} />
+              <FoilPack key={pack.id} locked={locked} onOpened={opened} />
             </AnimatePresence>
-            <p className="text-lg font-semibold">Drag across the top to tear, or tap the pack</p>
+            {locked ? (
+              <div className="pack-hint">
+                <p className="text-lg font-semibold">You need {PACK_PRICE - coins} more coins for a pack</p>
+                {sellButton || (!dailyReady && <p>Your next daily reward unlocks at midnight</p>)}
+              </div>
+            ) : (
+              <div className="pack-hint">
+                <p className="text-lg font-semibold">Drag across the top to tear, or tap the pack</p>
+                <p className="flex items-center gap-2">{testRarity ? 'Test pack: free' : <><Coins amount={PACK_PRICE} /> per pack</>}</p>
+              </div>
+            )}
             <div className="odds-area">
-              <button type="button" className="odds-toggle" aria-expanded={showOdds} aria-controls="pack-odds" onClick={() => setShowOdds(!showOdds)}>
-                {showOdds ? 'Hide odds' : 'Show odds'}
-              </button>
+              <div className="flex gap-3">
+                <button type="button" className="btn-small" aria-expanded={showOdds} aria-controls="pack-odds" onClick={() => setShowOdds(!showOdds)}>
+                  {showOdds ? 'Hide odds' : 'Show odds'}
+                </button>
+                <button type="button" className="btn-small" data-ready={dailyReady || undefined} onClick={onOpenDaily}>
+                  {dailyReady ? 'Claim daily reward' : 'Daily reward'}
+                </button>
+              </div>
               <dl id="pack-odds" className="odds" hidden={!showOdds} aria-label="Chance per card">
                 {RARITIES.map((r) => (
                   <div key={r} style={{ '--rarity': RARITY_INFO[r].color } as CSSProperties}>
@@ -199,6 +231,7 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
               {allFlipped ? (
                 <>
                   <button key="again" type="button" autoFocus className="btn" onClick={() => newPack(testRarity)}>Open another</button>
+                  {!testRarity && sellButton}
                   <button type="button" className="btn-quiet" onClick={onViewCollection}>View collection</button>
                 </>
               ) : (
