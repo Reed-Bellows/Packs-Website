@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { CARDS, RARITIES, RARITY_INFO } from '../data/cards'
+import { SETS } from '../data/sets'
 import type { Collection } from '../lib/storage'
 import { PlayerCard, Tilt } from './PlayerCard'
 
@@ -10,7 +11,7 @@ export function CollectionView({ owned, onOpenPacks }: { owned: Collection; onOp
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-20 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="display text-5xl">Series One</h2>
+          <h2 className="display text-5xl">{SETS['series-one'].name}</h2>
           <p className="text-chalk/75">{found} of {CARDS.length} cards collected</p>
         </div>
         <button type="button" className="btn" onClick={onOpenPacks}>Open packs</button>

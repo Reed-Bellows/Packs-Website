@@ -69,6 +69,57 @@ export const sound = {
     tone(95, 0, 0.6, 0.6, 'sine', 32)
     hiss(0.25, 700, 120, 0.3)
   },
+  /** A soft hum that swells and rises for the given seconds. Returns a function that fades it out early. */
+  charge: (seconds: number): (() => void) => {
+    const ac = audio()
+    if (!ac) return () => {}
+    const t = ac.currentTime
+    const end = t + seconds
+    const filter = new BiquadFilterNode(ac, { type: 'lowpass', frequency: 220, Q: 0.5 })
+    const gain = new GainNode(ac, { gain: 0.0001 })
+    filter.frequency.setValueAtTime(220, t)
+    filter.frequency.exponentialRampToValueAtTime(900, end)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.linearRampToValueAtTime(0.05, t + 0.3)
+    gain.gain.linearRampToValueAtTime(0.2, end - 0.08)
+    gain.gain.linearRampToValueAtTime(0.0001, end)
+    filter.connect(gain).connect(ac.destination)
+    // A root and a fifth, very slightly detuned so the hum feels alive.
+    const voices = [[98, 0], [98, 7], [147, -4]].map(([frequency, detune]) => {
+      const osc = new OscillatorNode(ac, { type: 'triangle', frequency, detune })
+      osc.frequency.setValueAtTime(frequency, t)
+      osc.frequency.exponentialRampToValueAtTime(frequency * 2, end)
+      osc.connect(filter)
+      osc.start(t)
+      osc.stop(end)
+      return osc
+    })
+    return () => {
+      const now = ac.currentTime
+      if (now >= end) return
+      gain.gain.cancelAndHoldAtTime?.(now)
+      gain.gain.setTargetAtTime(0.0001, now, 0.03)
+      voices.forEach((osc) => osc.stop(now + 0.2))
+    }
+  },
+  /** Soft, deep boom as the charge lets go. */
+  release: () => {
+    tone(150, 0, 0.7, 0.45, 'sine', 42)
+    hiss(0.5, 900, 160, 0.12)
+  },
+  heartbeat: () => {
+    tone(62, 0, 0.2, 0.7, 'sine', 38)
+    tone(54, 0.2, 0.24, 0.5, 'sine', 34)
+  },
+  floodlight: () => {
+    hiss(0.12, 1800, 300, 0.4)
+    tone(140, 0, 0.3, 0.35, 'square', 55)
+  },
+  roar: () => {
+    hiss(2.6, 700, 1100, 0.5)
+    hiss(1.8, 1600, 900, 0.25)
+    tone(90, 0, 0.8, 0.5, 'sine', 35)
+  },
   reveal: (rarity: Rarity) => {
     const notes = [1, 2, 3, 5, 7][rarityRank(rarity)]
     for (let i = 0; i < notes; i++) tone(CHORD[i], i * 0.075, 0.45 + notes * 0.1, 0.13)

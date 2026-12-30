@@ -143,14 +143,56 @@
     .slot-note { margin-top: 0.5rem; font-size: 0.875rem; }
   }
 
-  .walkout { position: absolute; inset: 0; z-index: 50; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: #030605f5; cursor: pointer; }
-  .walkout > :not(.walkout-lights) { grid-area: 1 / 1; position: relative; }
-  .walkout-lights { position: absolute; left: calc(50% - 80vmax); top: calc(50% - 80vmax); width: 160vmax; height: 160vmax; background: repeating-conic-gradient(color-mix(in srgb, var(--rarity) 45%, transparent) 0 6deg, transparent 6deg 24deg); mask-image: radial-gradient(#000, transparent 60%); animation: rays 14s linear infinite; }
-  .walkout-pos { font-size: min(46vw, 48dvh); color: var(--rarity); }
-  .walkout-team { display: flex; flex-direction: column; align-items: center; font-size: min(19vw, 9rem); }
+  /* A flipped Legendary keeps giving off embers. */
+  .row li { position: relative; }
+  .embers { position: absolute; inset: 0 0 2.5rem; pointer-events: none; }
+  .embers i { position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 8px 2px var(--rarity); opacity: 0; animation: ember 3.4s ease-out infinite; }
+  .embers i:nth-child(1) { left: 2%; animation-delay: 0s; }
+  .embers i:nth-child(2) { left: 94%; animation-delay: 0.4s; }
+  .embers i:nth-child(3) { left: 22%; animation-delay: 0.9s; }
+  .embers i:nth-child(4) { left: 72%; animation-delay: 1.3s; }
+  .embers i:nth-child(5) { left: 48%; animation-delay: 1.7s; }
+  .embers i:nth-child(6) { left: 8%; animation-delay: 2.1s; }
+  .embers i:nth-child(7) { left: 86%; animation-delay: 2.4s; }
+  .embers i:nth-child(8) { left: 34%; animation-delay: 2.7s; }
+  .embers i:nth-child(9) { left: 62%; animation-delay: 3s; }
+  .embers i:nth-child(10) { left: 98%; animation-delay: 1.9s; }
+
+  /* ---------- Series One: Overcharge (Epic) ---------- */
+  .overcharge { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #04010ad9 calc(var(--r) * 2.6)); animation: overcharge-dim 3.15s linear both; }
+  .overcharge canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .row li .slot { transition: transform 0.18s, box-shadow 0.18s, opacity 0.3s; }
+  [data-charge='building'] li:not([data-big]) .slot { opacity: 0.3; }
+  [data-charge='building'] [data-big] .slot { animation: charge 2.6s ease-in both, shake 0.13s linear infinite; }
+  [data-charge='released'] li:not([data-big]) .slot { animation: nudge 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }
+
+  /* ---------- Series One: Stadium walkout (Legendary) ---------- */
+  .walkout { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
+  .walkout-scene { position: absolute; inset: 0; background: #020403; animation: fade-in 0.35s ease-out both, cut 0.15s linear var(--at) forwards; }
+  .walkout-scene > * { position: absolute; }
+  .walkout-pulse { inset: 0; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--rarity) 34%, transparent), transparent 45%); animation: heartbeat 0.6s ease-out 0.12s 2 both; }
+  .walkout-tunnel { left: 50%; bottom: 12%; width: min(130vw, 105vh); translate: -50% 0; animation: slam-on 0.3s ease-out var(--at) both; }
+  .floodlight { top: 0; width: 0; height: 100%; animation: slam-on 0.22s ease-out var(--at) both; }
+  .floodlight-1 { left: 9%; --tilt: -24deg; }
+  .floodlight-2 { left: 91%; --tilt: 24deg; }
+  .floodlight-3 { left: 30%; --tilt: -11deg; }
+  .floodlight-4 { left: 70%; --tilt: 11deg; }
+  .floodlight-beam { position: absolute; top: 3vh; left: -26vh; width: 52vh; height: 115vh; rotate: var(--tilt); transform-origin: 50% 0; background: linear-gradient(rgb(255 244 208 / 0.5), rgb(255 226 150 / 0.1) 60%, transparent); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
+  .floodlight-lamps { position: absolute; top: 2vh; left: -5.5vh; width: 11vh; height: 5vh; background: radial-gradient(circle, #fff 0 32%, #ffe9a8 45%, transparent 68%) 0 0 / 2.75vh 2.5vh; filter: drop-shadow(0 0 2vh #ffdf8a); }
+  .walkout-pos { left: 0; right: 0; top: 9%; text-align: center; font-size: min(52vw, 46vh); color: var(--rarity); animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
+  .walkout-player { left: 50%; bottom: -5%; width: min(78vw, 52vh); translate: -50% 0; transform-origin: 50% 85%; animation: walk-out 1.95s cubic-bezier(0.3, 0.2, 0.4, 1) var(--at) both; }
+  .walkout-step { animation: step 0.62s ease-in-out infinite; }
+  .walkout-shade { filter: brightness(0.07) drop-shadow(0 0 3px var(--rarity)) drop-shadow(0 0 22px color-mix(in srgb, var(--rarity) 70%, transparent)); }
+  .walkout-smoke { inset: 45% -20% -12%; animation: fade-in 0.8s ease-out var(--at) both; }
+  .walkout-smoke i { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 42% at 25% 70%, rgb(214 222 214 / 0.34), transparent), radial-gradient(ellipse 34% 36% at 62% 80%, rgb(214 222 214 / 0.3), transparent), radial-gradient(ellipse 26% 46% at 88% 66%, rgb(214 222 214 / 0.26), transparent); animation: smoke 7s ease-in-out infinite alternate; }
+  .walkout-smoke i:nth-child(2) { scale: -1 1; animation-duration: 9s; animation-direction: alternate-reverse; }
+  .walkout-smoke i:nth-child(3) { top: 40%; animation-duration: 5.5s; }
+  .walkout-team { left: 0; right: 0; bottom: 9%; display: flex; align-items: center; justify-content: center; gap: 0.25em; text-align: left; font-size: min(15vw, 15vh); text-shadow: 0 0.04em 0.25em #000, 0 0 0.6em #000; animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
+  .walkout-team span { display: flex; flex-direction: column; }
   .walkout-team small { font-size: 0.4em; color: var(--rarity); }
-  .walkout-mark { width: 1.3em; margin-bottom: 0.15em; color: var(--rarity); }
-  .walkout-skip { align-self: end; padding-bottom: 1.5rem; color: rgb(243 240 228 / 0.75); }
+  .walkout-mark { width: 1.15em; color: var(--rarity); filter: drop-shadow(0 0 0.15em #000); }
+  .walkout-skip { left: 0; right: 0; bottom: 1.2rem; text-align: center; color: rgb(243 240 228 / 0.75); }
+  .walkout-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #fffbe6, #ffd45c); opacity: 0; animation: gold-flash 0.65s ease-out var(--at) both; }
 
   /* ---------- Collection ---------- */
   .progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 1rem; border: 0; border-radius: 8px; overflow: hidden; background: #f3f0e41f; }
@@ -164,12 +206,36 @@
   .count { position: absolute; top: -0.5rem; right: -0.4rem; padding: 0.25rem 0.5rem; font-size: 1.2rem; background: var(--color-chalk); color: var(--color-night); border-radius: 4px; }
 }
 
+@property --amp { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes spin-border { to { --spin: 360deg; } }
 @keyframes float { 50% { transform: translateY(-12px) rotate(1.2deg); } }
 @keyframes shine { 0%, 45% { background-position: 200% 0; } 85%, 100% { background-position: -80% 0; } }
 @keyframes foil { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
 @keyframes rays { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes cut { to { opacity: 0; } }
+@keyframes slam-on { from { opacity: 0; } 40% { opacity: 1; } 65% { opacity: 0.75; } to { opacity: 1; } }
+@keyframes slam-in { from { opacity: 0; transform: scale(2.6); } }
+@keyframes heartbeat { from { opacity: 0; } 25% { opacity: 1; } to { opacity: 0; } }
+@keyframes walk-out { from { opacity: 0; transform: scale(0.24) translateY(-16%); } 25% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes step { 0%, 100% { transform: translate(-1.6%, 0) rotate(-1.2deg); } 25%, 75% { transform: translate(0, -2.6%); } 50% { transform: translate(1.6%, 0) rotate(1.2deg); } }
+@keyframes smoke { from { transform: translateX(-7%); } to { transform: translateX(7%) translateY(-5%); } }
+@keyframes gold-flash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 55% { transform: translate(10px, -130px) scale(0.8); } 100% { opacity: 0; transform: translate(-8px, -270px) scale(0.2); } }
+@keyframes overcharge-dim { from { opacity: 0; } 10%, 82% { opacity: 1; } to { opacity: 0.4; } }
+@keyframes nudge { 25% { transform: translateX(var(--push)) rotate(calc(var(--turn))); } }
+@keyframes charge {
+  from { --amp: 0.6; scale: 1; box-shadow: 0 0 0 2px var(--rarity); }
+  to { --amp: 9; scale: 1.08; box-shadow: 0 0 0 5px #fff, 0 0 70px 24px var(--rarity); }
+}
+/* Fast jitter whose strength is --amp, which the charge animation raises over time. */
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(var(--amp) * 1px), calc(var(--amp) * -0.4px)) rotate(calc(var(--amp) * 0.28deg)); }
+  50% { transform: translate(calc(var(--amp) * -0.5px), calc(var(--amp) * 0.4px)) rotate(calc(var(--amp) * -0.1deg)); }
+  75% { transform: translate(calc(var(--amp) * -1px), calc(var(--amp) * -0.2px)) rotate(calc(var(--amp) * -0.28deg)); }
+}
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

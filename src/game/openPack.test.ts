@@ -20,6 +20,9 @@ describe('data', () => {
   it('has unique ids and a card in every rarity', () => {
     expect(new Set(PLAYERS.map((p) => p.id)).size).toBe(PLAYERS.length)
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length)
+    // Ids are saved in browsers, so shipped ones must keep working.
+    for (const id of ['crowhurst-base', 'bramblett-playoff-hero', 'ferro-breakout'])
+      expect(CARDS.some((c) => c.id === id), id).toBe(true)
     for (const r of RARITIES) expect(CARDS.some((c) => c.rarity === r)).toBe(true)
   })
 })

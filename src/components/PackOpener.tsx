@@ -1,15 +1,16 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import {
   isBigPull, RARITIES, RARITY_INFO, rarityRank, type Card, type Rarity,
 } from '../data/cards'
 import { openPack } from '../game/openPack'
 import { sound } from '../lib/sound'
 import type { Collection } from '../lib/storage'
+import { SET_ANIMATIONS } from '../sets'
 import { FoilPack } from './FoilPack'
 import { Particles, type ParticlesHandle } from './Particles'
 import { CardBack, PlayerCard, Tilt } from './PlayerCard'
-import { Walkout } from './Walkout'
 
 interface Pull { card: Card; isNew: boolean }
 interface Props {
@@ -30,7 +31,7 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
   const [pack, setPack] = useState(() => ({ id: 0, cards: openPack() }))
   const [pulls, setPulls] = useState<Pull[]>([]) // empty while the pack is sealed
   const [flipped, setFlipped] = useState<number[]>([]) // slots, in the order they were turned over
-  const [walkout, setWalkout] = useState<number | null>(null)
+  const [big, setBig] = useState<number | null>(null) // slot playing its big-pull animation
   const [flippingAll, setFlippingAll] = useState(false)
   const [hints, setHints] = useState(false)
   const [showOdds, setShowOdds] = useState(false)
@@ -63,7 +64,7 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
     setPack((p) => ({ id: p.id + 1, cards: openPack(Math.random, guaranteed) }))
     setPulls([])
     setFlipped([])
-    setWalkout(null)
+    setBig(null)
     setFlippingAll(false)
     setHints(false)
   }
@@ -94,20 +95,14 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
     }, reduced ? 0 : 260)
   }, [pulls, later, burst, reduced])
 
-  const finishWalkout = useCallback(() => {
-    if (walkout === null) return
-    setWalkout((w) => (w === walkout ? null : w))
-    reveal(walkout)
-  }, [walkout, reveal])
-
   const flip = (slot: number) => {
-    if (done.current.has(slot) || walkout !== null || flippingAll || performance.now() < settledAt.current) return
-    if (isBigPull(pulls[slot].card.rarity) && !reduced) setWalkout(slot)
+    if (done.current.has(slot) || big !== null || flippingAll || performance.now() < settledAt.current) return
+    if (isBigPull(pulls[slot].card.rarity) && !reduced) setBig(slot)
     else reveal(slot)
   }
 
   const flipAll = () => {
-    if (walkout !== null || flippingAll) return
+    if (big !== null || flippingAll) return
     setFlippingAll(true)
     pulls.map((_, i) => i).filter((i) => !done.current.has(i))
       .forEach((slot, i) => later(() => reveal(slot), reduced ? 0 : i * 120))
@@ -115,6 +110,10 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
 
   const isOpen = pulls.length > 0
   const latest = flipped.length ? pulls[flipped[flipped.length - 1]].card : undefined
+  const bigCard = big === null ? undefined : pulls[big].card
+  const bigTarget = big === null ? null : slots.current[big]
+  const BigPull = bigCard && isBigPull(bigCard.rarity) ? SET_ANIMATIONS[bigCard.set][bigCard.rarity] : undefined
+  const charge = bigCard?.rarity !== 'epic' ? undefined : big !== null && flipped.includes(big) ? 'released' : 'building'
   const allFlipped = isOpen && flipped.length === pulls.length
 
   return (
@@ -155,6 +154,7 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
             <ul
               className="row"
               data-hints={hints || undefined}
+              data-charge={charge}
               onPointerMove={() => !hints && performance.now() > settledAt.current && setHints(true)}
             >
               {pulls.map(({ card, isNew }, i) => {
@@ -163,7 +163,12 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
                   <motion.li
                     key={i}
                     ref={(el) => { slots.current[i] = el }}
-                    style={{ '--rarity': colorOf(card) } as CSSProperties}
+                    data-big={big === i || undefined}
+                    style={{
+                      '--rarity': colorOf(card),
+                      '--push': big === null ? '0px' : `${Math.sign(i - big) * (34 - 6 * Math.abs(i - big))}px`,
+                      '--turn': big === null ? '0deg' : `${Math.sign(i - big) * 4}deg`,
+                    } as CSSProperties}
                     initial={reduced ? { opacity: 0 } : { x: `${(2 - i) * 108}%`, y: 50, scale: 0.45, rotate: (i - 2) * 14, opacity: 0 }}
                     animate={{ x: '0%', y: 0, scale: 1, rotate: 0, opacity: 1 }}
                     transition={reduced ? { duration: 0.15 } : { type: 'spring', stiffness: 170, damping: 16, opacity: { duration: 0.12 } }}
@@ -179,6 +184,9 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
                         <div className="flip-back"><CardBack /></div>
                       </motion.div>
                     </button>
+                    {up && card.rarity === 'legendary' && (
+                      <span className="embers" aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i key={n} />)}</span>
+                    )}
                     <span className={`slot-note ${isNew ? 'text-flag' : 'text-chalk/75'}`}>
                       {up && (isNew ? 'New' : testRarity ? 'Owned' : `Own ${owned[card.id] ?? 1}`)}
                     </span>
@@ -201,9 +209,17 @@ export function PackOpener({ owned, onPull, onViewCollection }: Props) {
         )}
       </div>
 
-      <AnimatePresence>
-        {walkout !== null && <Walkout key={walkout} card={pulls[walkout].card} onDone={finishWalkout} />}
-      </AnimatePresence>
+      {/* Drawn on the body so it also covers the site header. */}
+      {BigPull && big !== null && bigTarget && createPortal(
+        <BigPull
+          key={`${pack.id}-${big}`}
+          card={pulls[big].card}
+          target={bigTarget}
+          onFlip={() => reveal(big)}
+          onDone={() => setBig(null)}
+        />,
+        document.body,
+      )}
 
       {import.meta.env.DEV && !isOpen && (
         <label className="dev-tools">

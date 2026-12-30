@@ -11,6 +11,7 @@ npm run build    # production files in dist/
 
 ## Where things are
 - `src/data/`: teams, players and cards. Rarity odds are in `cards.ts`.
+- `src/data/sets.ts` and `src/sets/`: card sets, and each set's Epic and Legendary animations.
 - `src/game/openPack.ts`: how a pack is rolled.
 - `src/components/`: the pack, cards, reveal sequence and collection.
 

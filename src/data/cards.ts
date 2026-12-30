@@ -1,4 +1,5 @@
 import { PLAYERS, type Player } from './players'
+import type { SetId } from './sets'
 
 /** Lowest to highest. Order matters: rarityRank compares positions in this list. */
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const
@@ -13,10 +14,15 @@ export const RARITY_INFO: Record<Rarity, { label: string; odds: number; color: s
 }
 
 export const rarityRank = (r: Rarity) => RARITIES.indexOf(r)
-export const isBigPull = (r: Rarity) => rarityRank(r) >= rarityRank('epic')
+
+/** Rarities that get their own animation, chosen by the card's set. */
+export type BigRarity = Extract<Rarity, 'epic' | 'legendary'>
+export const isBigPull = (r: Rarity): r is BigRarity => r === 'epic' || r === 'legendary'
 
 export interface Card {
+  /** Saved in players' collections, so never change one that has shipped. */
   id: string
+  set: SetId
   player: Player
   edition: string
   rarity: Rarity
@@ -36,6 +42,7 @@ const cap = (n: number) => Math.min(99, n)
 
 const baseCards: Card[] = PLAYERS.map((player) => ({
   id: `${player.id}-base`,
+  set: 'series-one',
   player,
   edition: 'Base',
   rarity: baseRarity(player.overall),
@@ -49,6 +56,7 @@ function special(playerId: string, edition: string, rarity: Rarity, boost: numbe
   const [a, b, c, d] = player.stats
   return {
     id: `${playerId}-${edition.toLowerCase().replaceAll(' ', '-')}`,
+    set: 'series-one',
     player,
     edition,
     rarity,
