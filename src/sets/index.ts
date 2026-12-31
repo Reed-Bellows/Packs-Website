@@ -13,6 +13,8 @@ import { StadiumWalkout } from './seriesOne/StadiumWalkout'
 export const SET_ANIMATIONS: Record<SetId, Record<BigRarity, ComponentType<BigPullProps>>> = {
   'series-one': { epic: Overcharge, legendary: StadiumWalkout, boss: BossEntrance },
   'frozen-field': { epic: DeepFreeze, legendary: Whiteout, boss: SpecialDelivery },
+  // Borrowing Series One's animations until Molten's own are built.
+  molten: { epic: Overcharge, legendary: StadiumWalkout, boss: BossEntrance },
 }
 
 /** The full-screen animation a card gets when it's flipped, if any. */

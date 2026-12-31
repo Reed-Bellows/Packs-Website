@@ -5,7 +5,7 @@ import { TEAMS, type TeamId } from '../data/teams'
 import { localDate, matchEarnings, type Save } from '../game/economy'
 import { rateLineup } from '../game/lineup'
 import type { MatchResult } from '../game/match'
-import { champion, currentRound, field, lineupOf, opponent, ROUNDS, type Entrant, type PlayoffRun } from '../game/playoffs'
+import { champion, currentRound, field, lineupOf, opponent, ratingRange, ROUNDS, type Entrant, type PlayoffRun } from '../game/playoffs'
 import { Coins } from './Coins'
 import { LiveMatch, MatchSummary } from './LiveMatch'
 import { Earned, Matchup } from './MatchView'
@@ -131,7 +131,7 @@ export function PlayoffView({ save, onEnter, onKickOff, onFinishGame, onForfeit,
             <li key={id}>
               <div className="level playoff-level">
                 <b className="display">{LEVELS[id].name}</b>
-                <span>Opponents rated about {p.targets[0]} to {p.targets[2]}</span>
+                <span>Opponents rated {ratingRange(id).join(' to ')}</span>
                 <span className="flex flex-wrap items-center gap-2">Prize <RewardTag reward={p.prize} /></span>
                 {titles > 0 && <span className="text-flag">{titles} {titles === 1 ? 'title' : 'titles'}</span>}
                 <button type="button" className="btn-small mt-1" disabled={short > 0} onClick={() => onEnter(id)}>

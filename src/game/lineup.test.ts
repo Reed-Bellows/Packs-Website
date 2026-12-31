@@ -51,6 +51,16 @@ describe('rateLineup', () => {
   })
 })
 
+describe('the card pool', () => {
+  it('has a star (93 or better) for every lineup spot, so the best teams can reach the high 90s', () => {
+    const all = Object.fromEntries(CARDS.map((c) => [c.id, 1]))
+    for (const slot of LINEUP_SLOTS) {
+      expect(Math.max(...eligibleCards(all, slot).map((c) => c.overall)), slot.id).toBeGreaterThanOrEqual(93)
+    }
+    expect(rateLineup(bestLineup(all)).rating!).toBeGreaterThanOrEqual(97)
+  })
+})
+
 describe('bestLineup', () => {
   it('fills every spot with eligible players, each used once', () => {
     const l = bestLineup(everything)
@@ -74,7 +84,8 @@ describe('bestLineup', () => {
     const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647
     const value = lineupScore
     for (let round = 0; round < 25; round++) {
-      const owned = Object.fromEntries(CARDS.filter(() => rng() < 0.36).map((c) => [c.id, 1]))
+      // About 24 cards, however many the game has, so the full search stays quick as sets are added.
+      const owned = Object.fromEntries(CARDS.filter(() => rng() < 24 / CARDS.length).map((c) => [c.id, 1]))
       let top = 0
       const search = (i: number, l: Lineup, used: string[]) => {
         if (i === LINEUP_SLOTS.length) {

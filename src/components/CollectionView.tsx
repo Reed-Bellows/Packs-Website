@@ -1,9 +1,10 @@
 import { useReducedMotion } from 'motion/react'
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { CARDS, RARITIES, RARITY_INFO, type Card } from '../data/cards'
 import { SET_IDS, SETS } from '../data/sets'
 import { SELL_VALUE, spares, type Save } from '../game/economy'
 import { sound } from '../lib/sound'
+import { CardViewer } from './CardViewer'
 import { Coins } from './Coins'
 import { Milestones } from './Milestones'
 import { PlayerCard, Tilt } from './PlayerCard'
@@ -22,6 +23,7 @@ export function CollectionView({ save, onSell, onSellAll, onClaim, onClaimAll, o
   const reduced = useReducedMotion()
   const extra = spares(owned)
   const found = CARDS.filter((c) => owned[c.id]).length
+  const [viewing, setViewing] = useState<Card | null>(null)
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-20 sm:px-8">
@@ -80,7 +82,14 @@ export function CollectionView({ save, onSell, onSellAll, onClaim, onClaimAll, o
                       <li key={card.id}>
                         {owned[card.id] ? (
                           <>
-                            <Tilt><PlayerCard card={card} /></Tilt>
+                            <button
+                              type="button"
+                              className="card-open"
+                              aria-label={`View ${card.player.first} ${card.player.last} full screen`}
+                              onClick={() => setViewing(card)}
+                            >
+                              <Tilt><PlayerCard card={card} /></Tilt>
+                            </button>
                             {owned[card.id] > 1 && (
                               <>
                                 <span className="count display">×{owned[card.id]}</span>
@@ -110,6 +119,7 @@ export function CollectionView({ save, onSell, onSellAll, onClaim, onClaimAll, o
           </section>
         )
       })}
+      {viewing && <CardViewer card={viewing} onClose={() => setViewing(null)} />}
     </section>
   )
 }

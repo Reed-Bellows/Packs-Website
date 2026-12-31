@@ -17,7 +17,7 @@ export const LEVELS: Record<Level, LevelInfo> = {
   rookie: { name: 'Rookie', target: 66, win: 20, loss: 0 },
   pro: { name: 'Pro', target: 75, win: 40, loss: 5 },
   'all-pro': { name: 'All-Pro', target: 84, win: 90, loss: 10 },
-  legend: { name: 'Legend', target: 93, win: 160, loss: 20 },
+  legend: { name: 'Legend', target: 90, win: 160, loss: 20 },
 }
 export const LEVEL_IDS = Object.keys(LEVELS) as Level[]
 export const TEAM_IDS = Object.keys(TEAMS) as TeamId[]

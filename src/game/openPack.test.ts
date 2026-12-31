@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CARDS, RARITIES, type Rarity } from '../data/cards'
 import { PACK_IDS, PACKS } from '../data/packs'
-import { PLAYERS } from '../data/players'
+import { bodyOf, formatHeight, PLAYERS } from '../data/players'
 import { SET_IDS } from '../data/sets'
 import { openPack, rollRarity } from './openPack'
 import { seeded } from './seeded'
@@ -14,7 +14,7 @@ describe('data', () => {
     expect(PACKS.basic.odds.boss).toBe(0)
     expect(PACKS['high-stakes'].odds.boss).toBeGreaterThan(0)
     const bosses = CARDS.filter((c) => c.rarity === 'boss')
-    expect(bosses).toHaveLength(5)
+    expect(bosses).toHaveLength(7)
     for (const c of bosses) expect(c.overall, c.id).toBeGreaterThanOrEqual(98)
     expect(CARDS.filter((c) => c.overall >= 98 && c.rarity !== 'boss')).toEqual([])
   })
@@ -90,5 +90,25 @@ describe('openPack', () => {
     expect(rollRarity(PACKS.basic.odds, () => 0)).toBe('common')
     expect(rollRarity(PACKS.basic.odds, () => 0.9999)).toBe('legendary')
     expect(rollRarity(PACKS['high-stakes'].odds, () => 0.9999)).toBe('boss')
+  })
+})
+
+describe('player builds', () => {
+  it('gives every player a believable height and weight for their position, the same every time', () => {
+    for (const p of PLAYERS) {
+      const { height, weight } = bodyOf(p)
+      expect(bodyOf(p)).toEqual({ height, weight })
+      expect(height, p.id).toBeGreaterThanOrEqual(68)
+      expect(height, p.id).toBeLessThanOrEqual(79)
+      expect(weight, p.id).toBeGreaterThanOrEqual(180)
+      expect(weight, p.id).toBeLessThanOrEqual(330)
+    }
+    const avg = (pos: string) => {
+      const ws = PLAYERS.filter((p) => p.position === pos).map((p) => bodyOf(p).weight)
+      return ws.reduce((a, b) => a + b, 0) / ws.length
+    }
+    expect(avg('OL')).toBeGreaterThan(avg('LB'))
+    expect(avg('LB')).toBeGreaterThan(avg('CB'))
+    expect(formatHeight(74)).toBe(`6' 2"`)
   })
 })

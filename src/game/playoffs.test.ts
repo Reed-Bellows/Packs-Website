@@ -4,7 +4,7 @@ import { PLAYOFFS } from '../data/playoffs'
 import type { Save } from './economy'
 import { rateLineup } from './lineup'
 import {
-  abandon, champion, cleanRun, currentRound, enterPlayoff, field, finishGame, forfeitIfLeft, kickOff, lineupOf, newRun, opponent, ROUNDS,
+  abandon, champion, cleanRun, currentRound, enterPlayoff, field, finishGame, forfeitIfLeft, kickOff, lineupOf, newRun, opponent, ratingRange, ROUNDS,
 } from './playoffs'
 import { seeded } from './seeded'
 
@@ -47,6 +47,18 @@ describe('bracket', () => {
     expect(field(s.playoff!, 1)[0]).toBe('you')
     expect(currentRound(s.playoff!)).toBe(1)
     expect(opponent(s.playoff!)).toBe(field(s.playoff!, 1)[1])
+  })
+})
+
+describe('difficulty', () => {
+  it('shows real opponent ratings, getting tougher each round and each level', () => {
+    let lastLow = 0
+    for (const level of LEVEL_IDS) {
+      const [low, high] = ratingRange(level)
+      expect(high, level).toBeGreaterThan(low)
+      expect(low, level).toBeGreaterThan(lastLow)
+      lastLow = low
+    }
   })
 })
 

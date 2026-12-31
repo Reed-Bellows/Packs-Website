@@ -127,7 +127,7 @@ describe('milestones', () => {
     // A team with no Boss has just the one.
     expect(MILESTONES_BY_ID.has('team-lanterns')).toBe(true)
     expect(MILESTONES_BY_ID.has('team-lanterns-roster')).toBe(false)
-    expect(MILESTONES.filter((m) => m.group === 'teams')).toHaveLength(13)
+    expect(MILESTONES.filter((m) => m.group === 'teams')).toHaveLength(14)
   })
   it('lets players from before milestones existed claim everything they already reached', () => {
     const veteran = claimAllMilestones(save({ owned: allOwned }))

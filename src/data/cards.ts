@@ -1,4 +1,4 @@
-import { FROZEN_FIELD_PLAYERS, PLAYERS, SERIES_ONE_PLAYERS, type Player } from './players'
+import { FROZEN_FIELD_PLAYERS, MOLTEN_PLAYERS, PLAYERS, SERIES_ONE_PLAYERS, type Player } from './players'
 import { SETS, type SetId } from './sets'
 
 /** Lowest to highest. Order matters: rarityRank compares positions in this list. */
@@ -82,6 +82,11 @@ export const CARDS: readonly Card[] = [
   special('frozen-field', 'crowhurst', 'Cold Front', 'legendary', 4),
   special('frozen-field', 'winterbourne', 'Cold Front', 'epic', 14),
   special('frozen-field', 'halvorsen', 'Cold Front', 'rare', 8),
+
+  ...baseCards('molten', MOLTEN_PLAYERS),
+  special('molten', 'santavelli', 'Forged', 'legendary', 5),
+  special('molten', 'ostrander', 'Forged', 'epic', 12),
+  special('molten', 'grubb', 'Forged', 'rare', 9),
 ]
 
 export const CARDS_BY_ID: ReadonlyMap<string, Card> = new Map(CARDS.map((c) => [c.id, c]))

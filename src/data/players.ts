@@ -35,6 +35,43 @@ const p = (
   team: TeamId, style: string, overall: number, stats: Player['stats'],
 ): Player => ({ id, first, last, number, position, team, style, overall, stats })
 
+/** Typical height (inches) and weight (pounds) ranges by position. */
+const BUILD: Record<Position, { height: [number, number]; weight: [number, number] }> = {
+  QB: { height: [73, 77], weight: [210, 235] },
+  RB: { height: [68, 72], weight: [195, 225] },
+  WR: { height: [70, 76], weight: [180, 210] },
+  TE: { height: [75, 78], weight: [240, 262] },
+  OL: { height: [76, 79], weight: [300, 330] },
+  DL: { height: [74, 78], weight: [270, 312] },
+  LB: { height: [72, 75], weight: [230, 252] },
+  CB: { height: [69, 73], weight: [180, 200] },
+  S: { height: [70, 74], weight: [195, 215] },
+  K: { height: [70, 74], weight: [180, 210] },
+}
+
+/** A number from 0 to 1 that's always the same for the same text. */
+function hash(text: string): number {
+  let h = 2166136261
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return (h >>> 0) / 4294967296
+}
+
+/**
+ * A player's height and weight. Worked out from their position, so nobody had to type in
+ * 89 of them, and the same every time: stronger players come out heavier.
+ */
+export function bodyOf(player: Player): { height: number; weight: number } {
+  const { height: [hLo, hHi], weight: [wLo, wHi] } = BUILD[player.position]
+  const height = hLo + Math.floor(hash(`${player.id}:h`) * (hHi - hLo + 1))
+  const s = POSITION_STATS[player.position].indexOf('STR')
+  const strength = s >= 0 ? (player.stats[s] - 60) / 40 : hash(`${player.id}:s`)
+  const tall = (height - hLo) / Math.max(1, hHi - hLo)
+  const mix = Math.min(1, Math.max(0, 0.45 * strength + 0.35 * tall + 0.2 * hash(`${player.id}:w`)))
+  return { height, weight: Math.round(wLo + mix * (wHi - wLo)) }
+}
+
+export const formatHeight = (inches: number) => `${Math.floor(inches / 12)}' ${inches % 12}"`
+
 /** Players introduced in Series One. */
 export const SERIES_ONE_PLAYERS: readonly Player[] = [
   p('crowhurst', 'Dashiell', 'Crowhurst', 7, 'QB', 'voltage', 'Gunslinger', 93, [97, 91, 84, 92]),
@@ -111,4 +148,34 @@ export const FROZEN_FIELD_PLAYERS: readonly Player[] = [
   p('hrimstad', 'Valko', 'Hrimstad', 21, 'CB', 'pines', 'Lockdown', 99, [99, 99, 98, 90]),
 ]
 
-export const PLAYERS: readonly Player[] = [...SERIES_ONE_PLAYERS, ...FROZEN_FIELD_PLAYERS]
+/**
+ * Players introduced in Molten. Its stars sit at the spots the earlier sets left short:
+ * tight end, offensive line, linebacker, safety, kicker and a second receiver.
+ */
+export const MOLTEN_PLAYERS: readonly Player[] = [
+  p('vulkanis', 'Brandt', 'Vulkanis', 85, 'TE', 'comets', 'Mauler', 96, [94, 97, 95, 84]),
+  p('pyrewood', 'Jace', 'Pyrewood', 1, 'WR', 'lanterns', 'Deep Threat', 96, [98, 95, 94, 96]),
+  p('obsidiak', 'Tor', 'Obsidiak', 64, 'OL', 'pines', 'Anchor', 96, [98, 97, 94, 70]),
+  p('calderwood', 'Mateo', 'Calderwood', 52, 'LB', 'riptide', 'Enforcer', 95, [97, 92, 91, 96]),
+  p('ashwell', 'Desmond', 'Ashwell', 31, 'S', 'voltage', 'Ball Hawk', 95, [97, 92, 95, 94]),
+  p('scorchfield', 'Nils', 'Scorchfield', 3, 'K', 'glaciers', 'Big Leg', 95, [98, 96, 90, 45]),
+  p('ashcombe', 'Wes', 'Ashcombe', 10, 'QB', 'ironworks', 'Gunslinger', 91, [95, 90, 80, 90]),
+  p('slagmore', 'Hector', 'Slagmore', 97, 'DL', 'comets', 'Pocket Crusher', 90, [92, 94, 88, 80]),
+  p('kilnsworth', 'Dario', 'Kilnsworth', 33, 'RB', 'marshals', 'Elusive', 86, [92, 91, 80, 82]),
+  p('hotchkin', 'Pell', 'Hotchkin', 9, 'K', 'voltage', 'Big Leg', 85, [90, 86, 80, 42]),
+  p('sulfaro', 'Lio', 'Sulfaro', 23, 'CB', 'lanterns', 'Press', 84, [87, 88, 85, 72]),
+  p('flintrock', 'Cal', 'Flintrock', 81, 'TE', 'riptide', 'Possession', 83, [86, 80, 82, 78]),
+  p('smeltzer', 'Gus', 'Smeltzer', 66, 'OL', 'marshals', 'Anchor', 80, [84, 86, 76, 60]),
+  p('cinderby', 'Remy', 'Cinderby', 17, 'WR', 'pines', 'Route Artist', 79, [83, 80, 84, 81]),
+  p('charwell', 'Otis', 'Charwell', 38, 'S', 'comets', 'Enforcer', 77, [76, 82, 79, 75]),
+  p('bellowes', 'Ike', 'Bellowes', 14, 'QB', 'voltage', 'Scrambler', 75, [76, 74, 88, 72]),
+  p('emberton', 'Tad', 'Emberton', 84, 'WR', 'riptide', 'Possession', 71, [72, 76, 70, 68]),
+  p('scorio', 'Abe', 'Scorio', 92, 'DL', 'lanterns', 'Run Stuffer', 70, [76, 66, 72, 60]),
+  p('tephra', 'Nico', 'Tephra', 30, 'RB', 'glaciers', 'Power', 68, [70, 66, 74, 60]),
+  p('pumiceau', 'Lou', 'Pumiceau', 47, 'LB', 'glaciers', 'Coverage', 66, [64, 70, 68, 62]),
+  // Bosses
+  p('forgeheart', 'Ignatius', 'Forgeheart', 70, 'OL', 'ironworks', 'Road Grader', 98, [99, 99, 96, 74]),
+  p('cindervane', 'Rook', 'Cindervane', 50, 'LB', 'marshals', 'Enforcer', 99, [99, 97, 95, 98]),
+]
+
+export const PLAYERS: readonly Player[] = [...SERIES_ONE_PLAYERS, ...FROZEN_FIELD_PLAYERS, ...MOLTEN_PLAYERS]

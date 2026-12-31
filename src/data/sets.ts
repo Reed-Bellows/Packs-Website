@@ -5,6 +5,7 @@
 export const SETS = {
   'series-one': { name: 'Series One', baseEdition: 'Base' },
   'frozen-field': { name: 'Frozen Field', baseEdition: 'Frozen Field' },
+  molten: { name: 'Molten', baseEdition: 'Molten' },
 } as const satisfies Record<string, { name: string; baseEdition: string }>
 
 export type SetId = keyof typeof SETS

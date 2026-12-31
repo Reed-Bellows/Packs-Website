@@ -16,6 +16,7 @@ import { Coins } from './Coins'
 import { FoilPack } from './FoilPack'
 import { Particles, type ParticlesHandle } from './Particles'
 import { CardBack, PlayerCard, Tilt } from './PlayerCard'
+import { CardViewer } from './CardViewer'
 
 interface Pull { card: Card; isNew: boolean }
 interface Props {
@@ -74,6 +75,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   const [flipped, setFlipped] = useState<number[]>([]) // slots, in the order they were turned over
   const [big, setBig] = useState<number | null>(null) // slot playing its big-pull animation
   const [flippingAll, setFlippingAll] = useState(false)
+  const [viewing, setViewing] = useState<Card | null>(null)
   const [hints, setHints] = useState(false)
   const [showOdds, setShowOdds] = useState(false)
 
@@ -143,7 +145,12 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
   }, [pulls, later, burst, reduced])
 
   const flip = (slot: number) => {
-    if (done.current.has(slot) || big !== null || flippingAll || performance.now() < settledAt.current) return
+    // A card that's already face up opens full screen.
+    if (done.current.has(slot)) {
+      if (big === null && (!flippingAll || done.current.size === pulls.length)) setViewing(pulls[slot].card)
+      return
+    }
+    if (big !== null || flippingAll || performance.now() < settledAt.current) return
     if (animationFor(pulls[slot].card) && !reduced) setBig(slot)
     else reveal(slot)
   }
@@ -275,7 +282,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
                     animate={{ x: '0%', y: 0, scale: 1, rotate: 0, opacity: 1 }}
                     transition={reduced ? { duration: 0.15 } : { type: 'spring', stiffness: 170, damping: 16, opacity: { duration: 0.12 } }}
                   >
-                    <button type="button" className="slot" aria-label={up ? describe(card) : `Flip card ${i + 1} of ${pulls.length}`} onClick={() => flip(i)}>
+                    <button type="button" className="slot" aria-label={up ? `${describe(card)}. Open full screen` : `Flip card ${i + 1} of ${pulls.length}`} onClick={() => flip(i)}>
                       <motion.div
                         className="flip"
                         initial={false}
@@ -355,6 +362,7 @@ export function PackOpener({ save, onBuy, onSellAll, dailyReady, onOpenDaily, on
           </label>
         </div>
       )}
+      {viewing && <CardViewer card={viewing} onClose={() => setViewing(null)} />}
     </section>
   )
 }

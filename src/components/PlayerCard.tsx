@@ -70,7 +70,7 @@ export function PlayerCard({ card }: { card: Card }) {
         </div>
         <TeamMark team={team} className="card-mark" />
         <div className="card-plate">
-          <span className="card-first">{player.first}</span>
+          <span className="card-first">{player.first}<span className="card-team">{team.name}</span></span>
           <span className="card-last display" style={{ '--len': Math.max(9, player.last.length) } as CSSProperties}>
             {player.last}
           </span>

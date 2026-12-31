@@ -153,7 +153,8 @@
   .card-mark { position: absolute; right: 4.500cqw; top: 4.500cqw; width: 14cqw; color: var(--team2); filter: drop-shadow(0 0.4cqw 1cqw #0009); }
 
   .card-plate { position: absolute; inset: auto 0 0; padding: 2.4cqw 4.5cqw 2.6cqw; text-align: left; color: var(--color-chalk); background: #0c1512; border-top: 1.4cqw solid var(--team2); }
-  .card-first { display: block; font-size: 5.400cqw; font-weight: 600; line-height: 1; }
+  .card-first { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-size: 5.400cqw; font-weight: 600; line-height: 1; }
+  .card-team { font-size: 4.2cqw; letter-spacing: 0.06em; text-transform: uppercase; color: var(--team2); white-space: nowrap; }
   .card-last { display: block; white-space: nowrap; font-size: min(15cqw, calc(190cqw / var(--len))); }
   .card-stats { display: flex; justify-content: space-between; margin-top: 1.6cqw; font-size: 4.200cqw; font-weight: 600; line-height: 1; }
   .card-stats span { display: flex; align-items: baseline; gap: 1cqw; color: #f3f0e4b8; }
@@ -172,6 +173,45 @@
   .card-back { background: #cfd3c8; padding: 3.5%; box-shadow: 0 4px 14px #0008; }
   .card-back-inner { height: 100%; display: grid; place-items: center; border-radius: 3% / 2.2%; color: var(--color-flag); font-size: 40cqw; background: repeating-linear-gradient(115deg, #0c1f18 0 5cqw, #103024 5cqw 10cqw); }
   .card-back-inner i { font-style: normal; font-size: 0.6em; color: var(--color-chalk); }
+
+  /* ---------- Card viewer: one card full screen, tap to turn it over ---------- */
+  /* Only laid out while open: shown in the page for even a moment, focusing it would scroll there. */
+  .card-viewer { margin: auto; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; display: none; }
+  .card-viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; color: var(--color-chalk); background: transparent; border: 0; }
+  .card-viewer::backdrop { background: #000d; backdrop-filter: blur(4px); }
+  .card-viewer-close { position: absolute; top: 0.8rem; right: 1rem; }
+  .card-viewer-card { width: min(88vw, calc((100dvh - 7rem) * 5 / 7)); aspect-ratio: 5 / 7; perspective: 1400px; border-radius: 5% / 3.6%; animation: viewer-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.1); -webkit-tap-highlight-color: transparent; }
+  .card-viewer-card:focus-visible { outline: 3px solid var(--color-flag); outline-offset: 6px; }
+  .card-viewer-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .card-viewer-flip[data-back] { transform: rotateY(180deg); }
+  .card-viewer-hint { font-size: 0.9rem; color: rgb(243 240 228 / 0.65); }
+
+  .card-details .card-frame { display: flex; flex-direction: column; gap: 3.2cqw; padding: 6cqw 6cqw 4.5cqw; text-align: left; }
+  /* A wash of team colour over the top, leaving each rarity's border alone. */
+  .card-details .card-frame::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--team) 35%, transparent), transparent 45%); }
+  .card-details .card-frame::after { display: none; }
+  .card-details .card-frame > * { position: relative; }
+  .details-head { display: flex; gap: 3.5cqw; align-items: center; }
+  .details-head > div { display: flex; flex-direction: column; min-width: 0; }
+  .details-mark { flex: none; width: 15cqw; padding: 2cqw; color: var(--team2); background: var(--team); border-radius: 2.5cqw; }
+  .details-team { font-size: 3.8cqw; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--team2); }
+  .details-name { font-size: 8.5cqw; line-height: 1; }
+  .details-sub { font-size: 4.2cqw; color: rgb(243 240 228 / 0.75); }
+  .details-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+  .details-facts > div { padding: 2cqw 1cqw; text-align: center; background: rgb(243 240 228 / 0.07); border-radius: 2cqw; }
+  .details-facts dt { font-size: 3.4cqw; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(243 240 228 / 0.65); }
+  .details-facts dd { font-size: 8cqw; line-height: 1.05; }
+  .details-facts div:first-child dd { color: var(--rarity); }
+  .details-stats { display: flex; flex-direction: column; gap: 2.6cqw; }
+  .details-stats li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 1cqw; font-size: 4.4cqw; font-weight: 600; }
+  .details-stats b { font-size: 6.5cqw; line-height: 1; }
+  .details-stats i { grid-column: 1 / -1; height: 1.6cqw; border-radius: 1cqw; background: linear-gradient(90deg, var(--rarity) var(--value), rgb(243 240 228 / 0.12) var(--value)); }
+  .details-style { font-size: 4.2cqw; color: rgb(243 240 228 / 0.75); }
+  .details-style b { color: var(--color-chalk); }
+  .details-foot { margin-top: auto; }
+
+  .card-open { display: block; width: 100%; border-radius: 5% / 3.6%; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+  .card-open:focus-visible { outline: 3px solid var(--color-flag); outline-offset: 4px; }
 
   .tilt { perspective: 900px; }
   .tilt-inner { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.18s ease-out; }
@@ -231,6 +271,24 @@
   .card-back[data-set='frozen-field'] { background: #dff4ff; }
   .card-back[data-set='frozen-field'] .card-back-inner { color: #bfeaff; background: repeating-linear-gradient(115deg, #0f3049 0 5cqw, #17425f 5cqw 10cqw); }
   .embers[data-set='frozen-field'] i { background: #fff; box-shadow: 0 0 8px 2px #9fdcff; animation-name: flurry; }
+
+  /* ---------- Molten: cards ---------- */
+  .card[data-set='molten'] .card-art { background:
+    radial-gradient(ellipse 90% 40% at 50% 112%, #ffb03a 0, #ff5a14 38%, transparent 72%),
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--team) 40%, #6b2a14) 0, color-mix(in srgb, var(--team) 30%, #2a0f0a) 52%, #120605); }
+  .card[data-set='molten'] .card-art::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff8a1f' stroke-width='1.1' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M0 78 L14 70 L22 76 L35 64 L41 70 M22 76 L26 90 L20 100'/%3E%3Cpath d='M100 70 L88 66 L80 74 L70 62 L62 66 M80 74 L84 88 L92 100'/%3E%3Cpath d='M0 22 L8 28 L6 38 M100 18 L92 26 L95 36'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 0 1.2cqw #ff6a00); animation: lava-glow 2.8s ease-in-out infinite alternate; }
+  .card[data-set='molten'] .card-plate { background: linear-gradient(#1c0907, #120504); border-top-color: #ff7a1a; }
+  .card[data-set='molten'] .card-plate::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 4.5cqw; filter: drop-shadow(0 0 1cqw #ff6a00); background:
+    radial-gradient(ellipse 14% 100% at 8% 100%, #ff7a1a 96%, transparent), radial-gradient(ellipse 10% 55% at 26% 100%, #ffa23a 96%, transparent),
+    radial-gradient(ellipse 16% 80% at 47% 100%, #ff7a1a 96%, transparent), radial-gradient(ellipse 9% 50% at 66% 100%, #ffa23a 96%, transparent),
+    radial-gradient(ellipse 15% 95% at 88% 100%, #ff7a1a 96%, transparent); }
+  .card-back[data-set='molten'] { background: #2a1410; }
+  .card-back[data-set='molten'] .card-back-inner { color: #ff8a2a; text-shadow: 0 0 4cqw #ff4d00; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff8a1f' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M0 78 L14 70 L22 76 L35 64 L41 70 M22 76 L26 90 L20 100'/%3E%3Cpath d='M100 70 L88 66 L80 74 L70 62 L62 66 M80 74 L84 88 L92 100'/%3E%3Cpath d='M0 22 L8 28 L6 38 M100 18 L92 26 L95 36'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(ellipse at 50% 120%, #5a1a08, transparent 60%), repeating-linear-gradient(115deg, #160b09 0 5cqw, #1f100c 5cqw 10cqw); }
+  .embers[data-set='molten'] i { background: #ffc46b; box-shadow: 0 0 8px 3px #ff5a14; }
+  [data-charge='building'][data-effect='molten'] [data-big] .slot { animation: charge 2.6s ease-in both, shake 0.13s linear infinite; }
+  .card-boss[data-set='molten'] { box-shadow: 0 0 22cqw 2cqw #ff4d14; }
+  .card-boss[data-set='molten'] .card-frame { animation: lava-flow 4s linear infinite; background: linear-gradient(#120504, #120504) padding-box, linear-gradient(160deg, #ffd36b, #ff5a14 20%, #3a0a04 35%, #ff7a1a 50%, #ffd36b 60%, #3a0a04 75%, #ff5a14 90%, #ffd36b) 0 0 / 100% 300% border-box; }
+  .card-boss[data-set='molten'] .card-foil { opacity: 0.4; background: repeating-linear-gradient(115deg, #ff5a14 0%, #ffd36b 8%, #3a0a04 16%, #ff5a14 24%) var(--px, 50%) var(--py, 50%) / 300% 300%; }
 
   /* ---------- Frozen Field: Deep freeze (Epic) ---------- */
   .deep-freeze { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #03141fe0 calc(var(--r) * 2.6)); animation: overcharge-dim 3.2s linear both; }
@@ -489,6 +547,9 @@
 @keyframes gold-flash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 55% { transform: translate(10px, -130px) scale(0.8); } 100% { opacity: 0; transform: translate(-8px, -270px) scale(0.2); } }
 @keyframes overcharge-dim { from { opacity: 0; } 10%, 82% { opacity: 1; } to { opacity: 0.4; } }
+@keyframes lava-glow { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes lava-flow { to { background-position: 0 0, 0 -300%; } }
+@keyframes viewer-in { from { opacity: 0; transform: scale(0.6); } }
 @keyframes flurry { 0% { opacity: 0; transform: translate(0, -300px); } 15% { opacity: 1; } 55% { transform: translate(14px, -140px); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, 0); } }
 @keyframes emerge { from { opacity: 0; transform: scale(0.92); } }
 @keyframes clear-off { to { opacity: 0; transform: translateX(-12%) scale(1.15); } }

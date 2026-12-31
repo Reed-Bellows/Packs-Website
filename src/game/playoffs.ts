@@ -2,6 +2,7 @@ import { LEVELS, teamLineup, TEAM_IDS, type Level } from '../data/opponents'
 import { PLAYOFFS } from '../data/playoffs'
 import type { TeamId } from '../data/teams'
 import { recordMatch, type Outcome, type Save } from './economy'
+import { rateLineup } from './lineup'
 import { simulate } from './match'
 
 type Rng = () => number
@@ -76,6 +77,16 @@ export function opponent(run: PlayoffRun): TeamId | null {
   const teams = field(run, r)
   const i = teams.indexOf('you')
   return i < 0 ? null : (teams[i ^ 1] as TeamId)
+}
+
+/**
+ * The ratings a playoff's opponents really come out at, weakest first round to strongest final.
+ * Shown instead of the aims, which the cards can't always reach.
+ */
+export function ratingRange(level: Level): [number, number] {
+  const [first, , last] = PLAYOFFS[level].targets
+  const ratings = (target: number) => TEAM_IDS.map((t) => rateLineup(teamLineup(t, target)).rating ?? 0)
+  return [Math.min(...ratings(first)), Math.max(...ratings(last))]
 }
 
 export const lineupOf = (run: PlayoffRun, team: TeamId) => teamLineup(team, run.targets[team] ?? LEVELS[run.level].target)
