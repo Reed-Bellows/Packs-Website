@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CARDS, CARDS_BY_ID } from '../data/cards'
-import { bestLineup, cleanLineup, eligibleCards, LINEUP_SLOTS, rateLineup, setSlot, type Lineup } from './lineup'
+import { bestLineup, cleanLineup, eligibleCards, LINEUP_SLOTS, lineupScore, rateLineup, setSlot, type Lineup } from './lineup'
 
 const card = (id: string) => CARDS_BY_ID.get(id)!
 const everything = Object.fromEntries(CARDS.map((c) => [c.id, 1]))
@@ -72,10 +72,7 @@ describe('bestLineup', () => {
   it('matches a full search of every possible lineup for small collections', () => {
     let seed = 11
     const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647
-    const value = (l: Lineup) => {
-      const { filled, average, chemistry } = rateLineup(l)
-      return (filled * average) / LINEUP_SLOTS.length + chemistry
-    }
+    const value = lineupScore
     for (let round = 0; round < 25; round++) {
       const owned = Object.fromEntries(CARDS.filter(() => rng() < 0.36).map((c) => [c.id, 1]))
       let top = 0
@@ -93,8 +90,13 @@ describe('bestLineup', () => {
       expect(value(bestLineup(owned)), `round ${round}`).toBeCloseTo(top, 6)
     }
   })
+  it('plays every Boss when you own them all', () => {
+    const l = bestLineup(everything)
+    const bosses = CARDS.filter((c) => c.rarity === 'boss').map((c) => c.id)
+    for (const id of bosses) expect(Object.values(l), id).toContain(id)
+  })
   it('copes with a nearly empty collection', () => {
     expect(bestLineup({})).toEqual({})
-    expect(bestLineup({ 'ferro-base': 1, 'pickering-base': 2 })).toEqual({ wr1: 'ferro-base' })
+    expect(bestLineup({ 'ferro-base': 1, 'pickering-base': 2 })).toEqual({ wr1: 'ferro-base', k: 'pickering-base' })
   })
 })

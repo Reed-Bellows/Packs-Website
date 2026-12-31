@@ -57,6 +57,7 @@ export const SERIES_ONE_PLAYERS: readonly Player[] = [
   p('delacroix', 'Ivo', 'Delacourt-Shaw', 24, 'CB', 'comets', 'Lockdown', 89, [94, 92, 91, 66]),
   p('winterbourne', 'Ezra', 'Winterbow', 31, 'S', 'glaciers', 'Ball Hawk', 76, [80, 70, 79, 81]),
   p('pickering', 'Gus', 'Pickerling', 3, 'K', 'lanterns', 'Big Leg', 64, [78, 66, 60, 38]),
+  p('ostrander', 'Felix', 'Ostrander', 6, 'K', 'marshals', 'Big Leg', 79, [86, 82, 75, 40]),
   p('thistlewood', 'Corin', 'Thistlewood', 9, 'QB', 'riptide', 'Field General', 77, [75, 82, 66, 83]),
   p('marchbrook', 'Enzo', 'Marchbrook', 26, 'RB', 'lanterns', 'Elusive', 84, [91, 90, 66, 79]),
   p('odurante', 'Kwesi', 'Odurante', 34, 'RB', 'glaciers', 'Power', 70, [69, 66, 82, 58]),

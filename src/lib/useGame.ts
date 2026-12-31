@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CARDS, type Card } from '../data/cards'
 import { MILESTONES_BY_ID } from '../data/milestones'
+import type { Level } from '../data/opponents'
 import { PACKS, type PackId } from '../data/packs'
 import {
-  buyPack, claimAllMilestones, claimDaily, claimMilestone, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
+  buyPack, claimAllMilestones, claimDaily, claimMilestone, recordMatch, type Outcome, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
 } from '../game/economy'
 import { bestLineup, cleanLineup, setSlot, type SlotId } from '../game/lineup'
 import { readItem, writeItem } from './storage'
@@ -33,6 +34,7 @@ function load(): Save {
     if (n > 0) owned[id] = n
   }
   const { lastClaim } = wallet
+  const record = typeof wallet.record === 'object' && wallet.record !== null ? (wallet.record as Record<string, unknown>) : {}
   return {
     owned,
     coins: count(wallet.coins, STARTING_COINS),
@@ -44,6 +46,10 @@ function load(): Save {
       ? [...new Set(wallet.claimed.filter((id): id is string => typeof id === 'string' && MILESTONES_BY_ID.has(id)))]
       : [],
     freeHighStakes: count(wallet.freeHighStakes, 0),
+    record: {
+      wins: count(record.wins, 0), losses: count(record.losses, 0), ties: count(record.ties, 0),
+    },
+    lastWinBonus: typeof wallet.lastWinBonus === 'string' && /^\d{4}-\d\d-\d\d$/.test(wallet.lastWinBonus) ? wallet.lastWinBonus : '',
     lineup: cleanLineup(readObject(LINEUP_KEY), owned),
   }
 }
@@ -84,6 +90,7 @@ export function useGame() {
     buy: (pack: PackId, cards: Card[]) => update((s) => buyPack(s, PACKS[pack], cards, Date.now())),
     claim: () => update((s) => claimDaily(s, localDate())),
     claimMilestone: (id: string) => update((s) => claimMilestone(s, id)),
+    finishMatch: (level: Level, outcome: Outcome) => update((s) => recordMatch(s, level, outcome, localDate())),
     claimAllMilestones: () => update(claimAllMilestones),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),

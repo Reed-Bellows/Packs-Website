@@ -1,5 +1,6 @@
 import { CARDS, type Card, type Rarity } from '../data/cards'
 import { MILESTONES, MILESTONES_BY_ID, isReached, type Milestone } from '../data/milestones'
+import { LEVELS, type Level } from '../data/opponents'
 import type { PackType } from '../data/packs'
 import type { Lineup } from './lineup'
 
@@ -42,6 +43,10 @@ export interface Save {
   claimed: string[]
   /** High Stakes packs won from milestones, not yet opened. */
   freeHighStakes: number
+  /** Match results so far. */
+  record: { wins: number; losses: number; ties: number }
+  /** Local date of the last first-win-of-the-day bonus, or '' if never. */
+  lastWinBonus: string
   lineup: Lineup
 }
 
@@ -126,3 +131,27 @@ export function claimMilestone(save: Save, id: string): Save {
 }
 
 export const claimAllMilestones = (save: Save): Save => claimable(save).reduce((s, m) => claimMilestone(s, m.id), save)
+
+/** Paid once a day, for the first win at any difficulty. */
+export const FIRST_WIN_BONUS = 300
+
+export type Outcome = 'win' | 'loss' | 'tie'
+
+/** What a match pays. A tie pays half a win. */
+export function matchEarnings(save: Save, level: Level, outcome: Outcome, today: string): { coins: number; bonus: number } {
+  const { win, loss } = LEVELS[level]
+  const coins = outcome === 'win' ? win : outcome === 'tie' ? Math.round(win / 2) : loss
+  const bonus = outcome === 'win' && today > save.lastWinBonus ? FIRST_WIN_BONUS : 0
+  return { coins, bonus }
+}
+
+export function recordMatch(save: Save, level: Level, outcome: Outcome, today: string): Save {
+  const { coins, bonus } = matchEarnings(save, level, outcome, today)
+  const key = outcome === 'win' ? 'wins' : outcome === 'loss' ? 'losses' : 'ties'
+  return {
+    ...save,
+    coins: save.coins + coins + bonus,
+    record: { ...save.record, [key]: save.record[key] + 1 },
+    lastWinBonus: bonus ? today : save.lastWinBonus,
+  }
+}

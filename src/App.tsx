@@ -3,12 +3,13 @@ import { Coins } from './components/Coins'
 import { CollectionView } from './components/CollectionView'
 import { DailyReward } from './components/DailyReward'
 import { LineupView } from './components/LineupView'
+import { MatchView } from './components/MatchView'
 import { PackOpener } from './components/PackOpener'
 import { isMuted, setMuted } from './lib/sound'
 import { useGame } from './lib/useGame'
 import { canClaim, claimable } from './game/economy'
 
-type View = 'packs' | 'collection' | 'lineup'
+type View = 'packs' | 'collection' | 'lineup' | 'play'
 
 export default function App() {
   const [view, setView] = useState<View>('packs')
@@ -41,6 +42,7 @@ export default function App() {
           {tab('packs', 'Packs')}
           {tab('collection', 'Collection', ready)}
           {tab('lineup', 'Lineup')}
+          {tab('play', 'Play')}
         </nav>
         <span key={save.coins} className="balance"><Coins amount={save.coins} compact /></span>
         <button
@@ -74,6 +76,9 @@ export default function App() {
         )}
         {view === 'lineup' && (
           <LineupView save={save} onSetSlot={game.setSlot} onPickBest={game.pickBest} onOpenPacks={() => setView('packs')} />
+        )}
+        {view === 'play' && (
+          <MatchView save={save} onFinish={game.finishMatch} onGoToLineup={() => setView('lineup')} />
         )}
         {view === 'collection' && (
           <CollectionView

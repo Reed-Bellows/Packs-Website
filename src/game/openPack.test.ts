@@ -40,7 +40,7 @@ describe('roster', () => {
     expect(jerseys.filter((j, i) => jerseys.indexOf(j) !== i)).toEqual([])
   })
   it('has at least three players at every lineup position', () => {
-    for (const pos of ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S'])
+    for (const pos of ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S', 'K'])
       expect(PLAYERS.filter((p) => p.position === pos).length, pos).toBeGreaterThanOrEqual(3)
   })
   it('has every rarity in every set', () => {

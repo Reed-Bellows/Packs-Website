@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Card } from '../data/cards'
 import type { Save } from '../game/economy'
 import {
-  cardIn, eligibleCards, LINEUP_SLOTS, rateLineup, setSlot, type LineupSlot, type SlotId,
+  cardIn, CHEMISTRY_WEIGHT, eligibleCards, LINEUP_SLOTS, rateLineup, setSlot, type LineupSlot, type Side, type SlotId,
 } from '../game/lineup'
 import { sound } from '../lib/sound'
 import { Modal } from './Modal'
@@ -16,7 +16,12 @@ interface Props {
 }
 
 const nameOf = ({ player }: Card) => `${player.first} ${player.last}`
-const points = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+const SIDES: [Side, string][] = [['offense', 'Offense'], ['defense', 'Defense'], ['special', 'Special teams']]
+/** Chemistry as rating points, to one decimal: +0.3, +1, +1.7. */
+const points = (chem: number) => {
+  const n = Math.round(chem * CHEMISTRY_WEIGHT * 10) / 10
+  return n > 0 ? `+${n}` : `${n}`
+}
 
 export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) {
   const { owned, lineup } = save
@@ -48,9 +53,9 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
       <h2 className="display mb-4 text-5xl">Your lineup</h2>
       <div className="lineup">
         <div className="lineup-field">
-          {(['offense', 'defense'] as const).map((side) => (
+          {SIDES.map(([side, title]) => (
             <div key={side}>
-              <h3 className="display mb-2 text-2xl capitalize">{side}</h3>
+              <h3 className="display mb-2 text-2xl">{title}</h3>
               <ul className="lineup-row">{LINEUP_SLOTS.filter((s) => s.side === side).map(slotButton)}</ul>
             </div>
           ))}
@@ -62,7 +67,7 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
             {team.rating !== null ? (
               <>
                 <p key={team.rating} className="lineup-rating display">{team.rating}</p>
-                <p>{Math.round(team.average)} average {team.chemistry > 0 && `+ ${team.chemistry} chemistry`}</p>
+                <p>{Math.round(team.average)} average{team.chemistry > 0 && `, ${points(team.chemistry)} chemistry`}</p>
               </>
             ) : (
               <>
@@ -79,20 +84,20 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
                 <li key={l.name}>
                   {l.team && <TeamMark team={l.team} className="h-5 w-5" />}
                   <span>{l.count} {l.team ? l.name : `${l.name} players`}</span>
-                  <b>+{l.bonus}</b>
+                  <b>{points(l.bonus)}</b>
                 </li>
               ))}
               {team.nearly.map((l) => (
                 <li key={l.name} className="text-chalk/75">
                   {l.team && <TeamMark team={l.team} className="h-5 w-5" />}
                   <span>{l.count} {l.name}</span>
-                  <span className="ml-auto text-sm">1 more for +1</span>
+                  <span className="ml-auto text-sm">1 more for {points(1)}</span>
                 </li>
               ))}
             </ul>
           )}
           <p className="text-sm text-chalk/75">
-            Three players from the same team, or with the same play style, give +1. Each one after that adds another.
+            Overalls matter most. Three players from the same team, or with the same play style, add a small {points(1)}, and each one after that adds another.
           </p>
           {hasCards
             ? <button type="button" className="btn" onClick={() => { onPickBest(); sound.flip() }}>Pick my best team</button>
@@ -140,7 +145,7 @@ function Picker({ slot, save: { owned, lineup }, onPick, onOpenPacks, onClose }:
           {cards.map((card) => {
             const other = inUse.has(card.player.id)
             const gain = rateLineup(setSlot(lineup, slot.id, card)).chemistry - without
-            const note = card.id === current ? 'In this spot' : other ? 'In another spot' : gain > 0 ? `+${gain} chemistry` : card.player.style
+            const note = card.id === current ? 'In this spot' : other ? 'In another spot' : gain > 0 ? `${points(gain)} chemistry` : card.player.style
             return (
               <li key={card.id}>
                 <button type="button" className="lineup-slot" aria-label={`${nameOf(card)}, ${card.overall} overall, ${card.edition}. ${note}`} onClick={() => onPick(card)}>

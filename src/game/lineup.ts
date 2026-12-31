@@ -3,7 +3,8 @@ import type { Position } from '../data/players'
 import { TEAMS, type Team } from '../data/teams'
 import type { Collection } from './economy'
 
-interface SlotInfo { id: string; label: string; name: string; side: 'offense' | 'defense'; positions: readonly Position[] }
+export type Side = 'offense' | 'defense' | 'special'
+interface SlotInfo { id: string; label: string; name: string; side: Side; positions: readonly Position[] }
 
 export const LINEUP_SLOTS = [
   { id: 'qb', label: 'QB', name: 'quarterback', side: 'offense', positions: ['QB'] },
@@ -11,9 +12,11 @@ export const LINEUP_SLOTS = [
   { id: 'wr1', label: 'WR', name: 'wide receiver', side: 'offense', positions: ['WR'] },
   { id: 'wr2', label: 'WR', name: 'wide receiver', side: 'offense', positions: ['WR'] },
   { id: 'te', label: 'TE', name: 'tight end', side: 'offense', positions: ['TE'] },
+  { id: 'ol', label: 'OL', name: 'offensive lineman', side: 'offense', positions: ['OL'] },
   { id: 'dl', label: 'DL', name: 'defensive lineman', side: 'defense', positions: ['DL'] },
   { id: 'lb', label: 'LB', name: 'linebacker', side: 'defense', positions: ['LB'] },
   { id: 'db', label: 'DB', name: 'defensive back', side: 'defense', positions: ['CB', 'S'] },
+  { id: 'k', label: 'K', name: 'kicker', side: 'special', positions: ['K'] },
 ] as const satisfies readonly SlotInfo[]
 
 export type LineupSlot = (typeof LINEUP_SLOTS)[number]
@@ -21,8 +24,13 @@ export type SlotId = LineupSlot['id']
 /** Slot -> card id. Empty slots are left out. */
 export type Lineup = Partial<Record<SlotId, string>>
 
-/** Players who must share a team or play style before it's worth +1. Each one after adds another. */
+/** Players who must share a team or play style before it's worth a chemistry point. Each one after adds another. */
 export const CHEMISTRY_GROUP = 3
+/**
+ * Rating points per chemistry point. Kept small so overalls decide a team: a point of chemistry is
+ * worth about as much as one player being 5 overall better.
+ */
+export const CHEMISTRY_WEIGHT = 0.5
 
 const fits = (slot: SlotInfo, card: Card) => slot.positions.includes(card.player.position)
 export const cardIn = (lineup: Lineup, id: SlotId): Card | undefined => CARDS_BY_ID.get(lineup[id] ?? '')
@@ -73,7 +81,10 @@ export interface TeamRating {
   links: Link[]
   /** Teams one player short of a bonus. */
   nearly: Link[]
+  /** Chemistry points. */
   chemistry: number
+  /** What the chemistry adds to the rating: chemistry points times CHEMISTRY_WEIGHT. */
+  bonus: number
   /** Null until every slot is filled. */
   rating: number | null
 }
@@ -94,19 +105,26 @@ export function rateLineup(lineup: Lineup): TeamRating {
   const links = all.filter((l) => l.bonus > 0).sort((a, b) => b.bonus - a.bonus)
   const nearly = all.filter((l) => l.team && l.count === CHEMISTRY_GROUP - 1)
   const chemistry = links.reduce((n, l) => n + l.bonus, 0)
+  const bonus = chemistry * CHEMISTRY_WEIGHT
   const average = cards.length ? cards.reduce((n, c) => n + c.overall, 0) / cards.length : 0
   const full = cards.length === LINEUP_SLOTS.length
   return {
-    filled: cards.length, average, links, nearly, chemistry,
-    rating: full ? Math.min(99, Math.round(average) + chemistry) : null,
+    filled: cards.length, average, links, nearly, chemistry, bonus,
+    rating: full ? Math.min(99, Math.round(average + bonus)) : null,
   }
 }
 
-/** What a lineup is worth while it's being filled in; empty slots count as zero. */
-function score(lineup: Lineup): number {
-  const { filled, average, chemistry } = rateLineup(lineup)
-  return (filled * average) / LINEUP_SLOTS.length + chemistry
+/**
+ * How lineups are compared: the rating as it's shown first, then the players' overalls, so
+ * chemistry that doesn't change the shown rating never costs a better player his spot.
+ * Empty slots count as zero while a lineup is being filled in.
+ */
+export function lineupScore(lineup: Lineup): number {
+  const { filled, average, bonus } = rateLineup(lineup)
+  const overalls = (filled * average) / LINEUP_SLOTS.length
+  return Math.round(overalls + bonus) * 1000 + overalls
 }
+const score = lineupScore
 
 /**
  * The best lineup the owned cards can make. Starts once from the highest overalls and once

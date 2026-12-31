@@ -341,7 +341,7 @@
   .lineup-field { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.1rem 1.25rem 1.5rem; border-radius: 12px; background:
     repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), rgb(243 240 228 / 0.16) calc(20% - 2px) 20%),
     repeating-linear-gradient(90deg, #12382a 0 20%, #0f3125 20% 40%); }
-  .lineup-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; }
+  .lineup-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
   .lineup-slot { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; text-align: inherit; transition: transform 0.15s; }
   .lineup-slot:hover { transform: translateY(-5px); }
   .lineup-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; font-size: 2.75rem; color: rgb(243 240 228 / 0.75); background: #08110e80; border: 2px dashed rgb(243 240 228 / 0.45); border-radius: 8px; }
@@ -365,6 +365,50 @@
     .balance { padding: 0 0.2rem; font-size: 1rem; }
     .lineup-field { padding: 0.9rem; }
     .lineup-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  }
+
+  /* ---------- Play ---------- */
+  .match-panel { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem clamp(1rem, 4vw, 2rem); text-align: center; background: #0f1d18; border-radius: 12px; }
+  .level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 0.8rem; }
+  .level { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; padding: 1rem 1.1rem; text-align: left; background: #0f1d18; border: 2px solid transparent; border-radius: 10px; transition: border-color 0.15s, transform 0.15s; }
+  .level:hover { border-color: var(--color-flag); transform: translateY(-3px); }
+  .level b { font-size: 2rem; }
+  .matchup { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; width: 100%; }
+  .matchup > div { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .matchup-mark { width: 3.5rem; color: var(--team2); background: var(--team); padding: 0.5rem; border-radius: 10px; }
+  .scoreboard { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1rem 1.25rem 1.6rem; background: linear-gradient(90deg, #12382a, #0b1713 45%, #0b1713 55%, var(--team)); border: 2px solid rgb(243 240 228 / 0.15); border-radius: 12px; }
+  .score-side { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: 1.1rem; }
+  .score-side b { font-size: clamp(3rem, 9vw, 4.5rem); line-height: 0.9; }
+  .score-them { justify-content: flex-end; }
+  .score-side[data-ball] span::after { content: ' ●'; color: var(--color-flag); font-size: 0.7em; }
+  .score-clock { font-size: 1.8rem; text-align: center; }
+  .score-clock small { display: block; font-size: 0.7em; color: rgb(243 240 228 / 0.75); }
+  .match-field { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 0.6rem; height: 6px; border-radius: 6px; background: repeating-linear-gradient(90deg, #2a6b4e 0 9.6%, #f3f0e455 9.6% 10%); }
+  /* The ball steps down the field a play at a time; it points the way the team with the ball is going. */
+  .match-field i { position: absolute; top: 50%; width: 0; height: 0; translate: -50% -50%; border-block: 7px solid transparent; border-right: 11px solid var(--team2, #f3f0e4); filter: drop-shadow(0 0 5px var(--team2, #f3f0e4)); transition: left 0.18s linear; animation: fade-in 0.25s ease-out; }
+  .match-field i[data-ours] { border-right: 0; border-left: 11px solid #4fd18b; filter: drop-shadow(0 0 5px #4fd18b); }
+  .decision { border: 2px solid var(--color-flag); animation: slam-in 0.3s ease-out both; }
+  .decision-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .decision-option { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 11rem; padding: 0.8rem 1.1rem; background: #08110e; border: 2px solid rgb(243 240 228 / 0.3); border-radius: 10px; }
+  .decision-option:hover, .decision-option:focus-visible { border-color: var(--color-flag); }
+  .decision-option b { font-size: 1.1rem; color: var(--color-flag); }
+  .decision-option span { font-size: 0.9rem; color: rgb(243 240 228 / 0.8); }
+  .result[data-outcome='win'] h3 { color: var(--color-flag); }
+  .result[data-outcome='loss'] h3 { color: rgb(243 240 228 / 0.85); }
+  .mvp { display: flex; align-items: center; gap: 1.2rem; }
+  .mvp-card { width: 130px; }
+  .ticker { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ticker li { display: flex; gap: 0.9rem; padding: 0.55rem 0.9rem; background: #0f1d18; border-left: 4px solid transparent; border-radius: 6px; animation: fade-in 0.3s ease-out; }
+  .ticker li:first-child { background: #16291f; }
+  .ticker li[data-team='0'] { border-left-color: #4fd18b; }
+  .ticker li[data-team='1'] { border-left-color: rgb(243 240 228 / 0.35); }
+  .ticker li[data-kind='period'] { justify-content: center; font-weight: 600; color: var(--color-flag); background: transparent; }
+  .ticker li[data-highlight='touchdown'] { font-weight: 600; background: #ffd23f1f; }
+  .ticker li[data-highlight='turnover'] { font-weight: 600; background: #ff33441a; }
+  .ticker-time { flex: none; width: 4.5rem; color: rgb(243 240 228 / 0.6); font-variant-numeric: tabular-nums; }
+  @media (max-width: 639px) {
+    .matchup { grid-template-columns: 1fr; }
+    .score-side { gap: 0.4rem; font-size: 0.95rem; }
   }
 
   /* ---------- Milestones ---------- */

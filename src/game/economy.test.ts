@@ -3,13 +3,13 @@ import { CARDS, RARITIES } from '../data/cards'
 import { PACKS, type PackType } from '../data/packs'
 import { MILESTONES, MILESTONES_BY_ID } from '../data/milestones'
 import {
-  buyPack, canClaim, claimable, claimAllMilestones, claimMilestone, claimDaily, DAILY_REWARDS, FREE_PACK_MS, freePackIn, localDate, SELL_VALUE, sellAllSpares, sellSpare,
+  buyPack, canClaim, claimable, claimAllMilestones, claimMilestone, FIRST_WIN_BONUS, matchEarnings, recordMatch, claimDaily, DAILY_REWARDS, FREE_PACK_MS, freePackIn, localDate, SELL_VALUE, sellAllSpares, sellSpare,
   spares, STARTING_COINS, type Save,
 } from './economy'
 import { openPack } from './openPack'
 import { seeded } from './seeded'
 
-const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, claimed: [], freeHighStakes: 0, lineup: {}, ...over })
+const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, claimed: [], freeHighStakes: 0, record: { wins: 0, losses: 0, ties: 0 }, lastWinBonus: '', lineup: {}, ...over })
 const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
 const basic = PACKS.basic
@@ -139,5 +139,24 @@ describe('milestones', () => {
   it('opens a won High Stakes pack before spending coins', () => {
     const got = buyPack(save({ coins: highStakes.price, freeHighStakes: 2 }), highStakes, [common], NOW)
     expect(got).toMatchObject({ coins: highStakes.price, freeHighStakes: 1 })
+  })
+})
+
+describe('match rewards', () => {
+  it('pays more at higher levels, and little at the bottom', () => {
+    const s = save({ lastWinBonus: '2026-12-30' })
+    const wins = (['rookie', 'pro', 'all-pro', 'legend'] as const).map((l) => matchEarnings(s, l, 'win', '2026-12-30').coins)
+    expect([...wins].sort((a, b) => a - b)).toEqual(wins)
+    expect(wins[0]).toBeLessThanOrEqual(25)
+    expect(matchEarnings(s, 'rookie', 'loss', '2026-12-30').coins).toBe(0)
+  })
+  it('adds the first-win bonus once a day, at any level', () => {
+    let s = recordMatch(save(), 'rookie', 'loss', '2026-12-30')
+    expect(s.lastWinBonus).toBe('')
+    s = recordMatch(s, 'rookie', 'win', '2026-12-30')
+    expect(s).toMatchObject({ coins: 20 + FIRST_WIN_BONUS, lastWinBonus: '2026-12-30', record: { wins: 1, losses: 1, ties: 0 } })
+    s = recordMatch(s, 'legend', 'win', '2026-12-30')
+    expect(s.coins).toBe(20 + FIRST_WIN_BONUS + 160) // no second bonus today
+    expect(matchEarnings(s, 'pro', 'win', '2026-12-31').bonus).toBe(FIRST_WIN_BONUS)
   })
 })
