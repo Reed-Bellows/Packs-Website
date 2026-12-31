@@ -27,15 +27,17 @@ const LOYALTY = 6
 
 const built = new Map<string, Lineup>()
 
+/** A computer team at one of the four difficulties. */
+export const opponentLineup = (team: TeamId, level: Level): Lineup => teamLineup(team, LEVELS[level].target)
+
 /**
- * A computer team: one of the league's teams at a difficulty. It picks from every card in the
- * game, aiming for the level's overall in each spot and leaning on its own players.
+ * A computer team: one of the league's teams, picking from every card in the game. It aims for
+ * `target` overall in each spot and leans on its own players.
  */
-export function opponentLineup(team: TeamId, level: Level): Lineup {
-  const key = `${team}:${level}`
+export function teamLineup(team: TeamId, target: number): Lineup {
+  const key = `${team}:${target}`
   const cached = built.get(key)
   if (cached) return cached
-  const { target } = LEVELS[level]
   const fit = (c: Card) => Math.abs(c.overall - target) - (c.player.team === team ? LOYALTY : 0)
   const used = new Set<string>()
   const lineup: Lineup = {}

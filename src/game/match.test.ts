@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEVEL_IDS, opponentLineup, TEAM_IDS, type Level } from '../data/opponents'
 import { rateLineup } from './lineup'
-import { canPlay, MAX_CALLS, playMatch, simulate, unitsOf, type Team } from './match'
+import { canPlay, MAX_CALLS, playMatch, simulate, teamRatings, unitsOf, type Team } from './match'
 import { seeded } from './seeded'
 
 const team = (level: Level, i: number): Team => ({ name: 'T', lineup: opponentLineup(TEAM_IDS[i % TEAM_IDS.length], level) })
@@ -54,6 +54,16 @@ describe('match balance', () => {
   })
 })
 
+describe('playoff games', () => {
+  it('never end in a tie', () => {
+    const rng = seeded(12)
+    for (let i = 0; i < 3000; i++) {
+      const r = simulate([team('rookie', i), team('rookie', i + 4)], rng, undefined, { playoff: true })
+      expect(r.winner).not.toBeNull()
+    }
+  })
+})
+
 describe('decisions', () => {
   it('always asks for a halftime plan, and asks at most a couple of other calls', () => {
     const rng = seeded(4)
@@ -96,6 +106,29 @@ describe('decisions', () => {
       }
     }
     expect(fourths).toBeGreaterThan(20)
+  })
+})
+
+describe('halftime', () => {
+  it('shows the same ratings for the same teams in every game', () => {
+    const teams: [Team, Team] = [team('pro', 0), team('pro', 1)]
+    const hints = new Set<string>()
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = playMatch(teams, seeded(seed))
+      let step = game.next()
+      while (!step.done) {
+        if (step.value.kind === 'decision' && step.value.decision.title.startsWith('Halftime')) {
+          hints.add(step.value.decision.options.map((o) => o.hint).join(' | '))
+          break
+        }
+        step = game.next(undefined)
+      }
+    }
+    expect(hints.size).toBe(1)
+    const [hint] = hints
+    const yours = teamRatings(teams[0].lineup)!, theirs = teamRatings(teams[1].lineup)!
+    expect(hint).toContain(`Your passing ${yours.passing} vs their pass defense ${theirs.passDefense}`)
+    expect(hint).toContain(`Your rushing ${yours.rushing} vs their run defense ${theirs.runDefense}`)
   })
 })
 

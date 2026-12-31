@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CARDS, type Card } from '../data/cards'
 import { MILESTONES_BY_ID } from '../data/milestones'
-import type { Level } from '../data/opponents'
+import { LEVEL_IDS, type Level } from '../data/opponents'
+import { abandon, cleanRun, enterPlayoff, finishGame, forfeitIfLeft, kickOff } from '../game/playoffs'
 import { PACKS, type PackId } from '../data/packs'
 import {
   buyPack, claimAllMilestones, claimDaily, claimMilestone, recordMatch, type Outcome, localDate, sellAllSpares, sellSpare, STARTING_COINS, type Collection, type Save,
@@ -34,6 +35,7 @@ function load(): Save {
     if (n > 0) owned[id] = n
   }
   const { lastClaim } = wallet
+  const trophies = typeof wallet.trophies === 'object' && wallet.trophies !== null ? (wallet.trophies as Record<string, unknown>) : {}
   const record = typeof wallet.record === 'object' && wallet.record !== null ? (wallet.record as Record<string, unknown>) : {}
   return {
     owned,
@@ -49,6 +51,8 @@ function load(): Save {
     record: {
       wins: count(record.wins, 0), losses: count(record.losses, 0), ties: count(record.ties, 0),
     },
+    playoff: cleanRun(wallet.playoff),
+    trophies: Object.fromEntries(LEVEL_IDS.map((l) => [l, count(trophies[l], 0)])),
     lastWinBonus: typeof wallet.lastWinBonus === 'string' && /^\d{4}-\d\d-\d\d$/.test(wallet.lastWinBonus) ? wallet.lastWinBonus : '',
     lineup: cleanLineup(readObject(LINEUP_KEY), owned),
   }
@@ -91,6 +95,11 @@ export function useGame() {
     claim: () => update((s) => claimDaily(s, localDate())),
     claimMilestone: (id: string) => update((s) => claimMilestone(s, id)),
     finishMatch: (level: Level, outcome: Outcome) => update((s) => recordMatch(s, level, outcome, localDate())),
+    enterPlayoff: (level: Level) => update((s) => enterPlayoff(s, level, Math.random)),
+    kickOffPlayoff: () => update(kickOff),
+    finishPlayoffGame: (score: [number, number]) => update((s) => finishGame(s, score, localDate(), Math.random)),
+    forfeitPlayoff: () => update((s) => forfeitIfLeft(s, localDate(), Math.random)),
+    abandonPlayoff: () => update((s) => abandon(s, localDate(), Math.random)),
     claimAllMilestones: () => update(claimAllMilestones),
     sell: (card: Card) => update((s) => sellSpare(s, card)),
     sellAll: () => update(sellAllSpares),

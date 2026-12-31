@@ -2,6 +2,7 @@ import { CARDS, type Card, type Rarity } from '../data/cards'
 import { MILESTONES, MILESTONES_BY_ID, isReached, type Milestone } from '../data/milestones'
 import { LEVELS, type Level } from '../data/opponents'
 import type { PackType } from '../data/packs'
+import type { PlayoffRun } from './playoffs'
 import type { Lineup } from './lineup'
 
 // Coins are play money: they are only ever earned in the game and can't be bought or cashed out.
@@ -47,6 +48,10 @@ export interface Save {
   record: { wins: number; losses: number; ties: number }
   /** Local date of the last first-win-of-the-day bonus, or '' if never. */
   lastWinBonus: string
+  /** The current or most recent playoff run. */
+  playoff: PlayoffRun | null
+  /** Playoff championships won at each level. */
+  trophies: Partial<Record<Level, number>>
   lineup: Lineup
 }
 

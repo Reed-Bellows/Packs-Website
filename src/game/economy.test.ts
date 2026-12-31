@@ -9,7 +9,7 @@ import {
 import { openPack } from './openPack'
 import { seeded } from './seeded'
 
-const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, claimed: [], freeHighStakes: 0, record: { wins: 0, losses: 0, ties: 0 }, lastWinBonus: '', lineup: {}, ...over })
+const save = (over: Partial<Save> = {}): Save => ({ owned: {}, coins: 0, claims: 0, lastClaim: '', lastFreePack: 0, claimed: [], freeHighStakes: 0, record: { wins: 0, losses: 0, ties: 0 }, lastWinBonus: '', playoff: null, trophies: {}, lineup: {}, ...over })
 const common = CARDS.find((c) => c.rarity === 'common')!
 const legendary = CARDS.find((c) => c.rarity === 'legendary')!
 const basic = PACKS.basic

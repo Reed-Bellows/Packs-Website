@@ -4,6 +4,7 @@ import type { Save } from '../game/economy'
 import {
   cardIn, CHEMISTRY_WEIGHT, eligibleCards, LINEUP_SLOTS, rateLineup, setSlot, type LineupSlot, type Side, type SlotId,
 } from '../game/lineup'
+import { teamRatings } from '../game/match'
 import { sound } from '../lib/sound'
 import { Modal } from './Modal'
 import { PlayerCard, TeamMark } from './PlayerCard'
@@ -27,6 +28,7 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
   const { owned, lineup } = save
   const [picking, setPicking] = useState<LineupSlot | null>(null)
   const team = rateLineup(lineup)
+  const ratings = teamRatings(lineup)
   const empty = LINEUP_SLOTS.length - team.filled
   const hasCards = LINEUP_SLOTS.some((s) => eligibleCards(owned, s).length > 0)
 
@@ -68,6 +70,14 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
               <>
                 <p key={team.rating} className="lineup-rating display">{team.rating}</p>
                 <p>{Math.round(team.average)} average{team.chemistry > 0 && `, ${points(team.chemistry)} chemistry`}</p>
+                {ratings && (
+                  <dl className="lineup-units">
+                    <div><dt>Passing</dt><dd className="display">{ratings.passing}</dd></div>
+                    <div><dt>Rushing</dt><dd className="display">{ratings.rushing}</dd></div>
+                    <div><dt>Defense</dt><dd className="display">{ratings.defense}</dd></div>
+                    <div><dt>Special teams</dt><dd className="display">{ratings.specialTeams}</dd></div>
+                  </dl>
+                )}
               </>
             ) : (
               <>

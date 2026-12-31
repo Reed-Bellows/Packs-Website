@@ -15,7 +15,8 @@ npm run build    # production files in dist/
 - `src/data/sets.ts` and `src/sets/`: card sets, and each set's Epic, Legendary and Boss animations. Packs mix every set.
 - `src/game/openPack.ts`: how a pack is rolled.
 - `src/data/milestones.ts`: collection milestones and their rewards (coins, or free High Stakes packs for big ones). Claimed in the Collection tab.
-- `src/game/match.ts` and `src/data/opponents.ts`: matches on the Play tab. Your lineup plays a computer team down by down, using your players' stats; you make a halftime game plan and a couple of key calls. `src/components/MatchView.tsx` shows it.
+- `src/game/match.ts` and `src/data/opponents.ts`: matches on the Play tab. Your lineup plays a computer team down by down, using your players' stats; you make a halftime game plan and a couple of key calls. `src/components/PlayView.tsx` holds the tab, `MatchView.tsx` the exhibition game and `LiveMatch.tsx` the game as it plays.
+- `src/game/playoffs.ts` and `src/data/playoffs.ts`: playoffs, an 8-team single-elimination bracket for each difficulty, with an entry fee, opponents that get harder each round, and a prize for the title. Leaving during a playoff game counts as a loss. `src/components/PlayoffView.tsx` shows it.
 - `src/game/economy.ts`: sell values, daily rewards, the free basic pack everyone gets every 5 minutes, and match rewards with a first-win-of-the-day bonus.
 - `src/game/lineup.ts`: the 10 lineup spots (including a kicker and an offensive lineman), team rating and chemistry.
 - `src/components/`: the pack, cards, reveal sequence and collection.

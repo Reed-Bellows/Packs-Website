@@ -47,6 +47,8 @@ export interface MatchResult {
 const PERIOD = 15 * 60
 const OVERTIME = 15 * 60
 const MAX_PERIODS = 6 // four quarters and up to two overtime periods, so a tie is very rare
+/** Playoff games keep going into overtime until someone scores. This is only a safety stop. */
+const PLAYOFF_PERIODS = 40
 
 /** Most decisions the player is asked in a game, besides the halftime plan. */
 export const MAX_CALLS = 2
@@ -87,6 +89,25 @@ export function unitsOf(lineup: Lineup) {
   }
 }
 type Units = ReturnType<typeof unitsOf>
+
+/**
+ * The ratings shown to the player: passing, rushing, defense and special teams. They come from the same
+ * units the game uses, without the hidden form swing, so a lineup always shows the same numbers.
+ */
+export function teamRatings(lineup: Lineup) {
+  if (!canPlay(lineup)) return null
+  const u = unitsOf(lineup)
+  const r = (n: number) => Math.min(99, Math.round(n))
+  return {
+    passing: r(u.passing),
+    rushing: r(u.running),
+    defense: r(mean(u.coverage, u.runStopping)),
+    /** The kicker's accuracy and power: what decides field goals in the game. */
+    specialTeams: r(mean(u.kickAccuracy, u.kickPower)),
+    passDefense: r(u.coverage),
+    runDefense: r(u.runStopping),
+  }
+}
 
 /** Tuning, checked by the balance tests in match.test.ts. */
 const FORM = {
@@ -130,8 +151,11 @@ interface Tally { yards: number; tds: number; sacks: number; picks: number; kick
  * Plays a match one down at a time. Yields what happens for the play-by-play; when the player
  * has a call to make it yields a decision and expects the choice back from `next(choice)`.
  */
-export function* playMatch(teams: [Team, Team], rng: Rng): Generator<MatchEvent, MatchResult, Choice | undefined> {
+export function* playMatch(teams: [Team, Team], rng: Rng, { playoff = false } = {}): Generator<MatchEvent, MatchResult, Choice | undefined> {
+  const maxPeriods = playoff ? PLAYOFF_PERIODS : MAX_PERIODS
   const units = [withForm(unitsOf(teams[0].lineup), rng), withForm(unitsOf(teams[1].lineup), rng)] as const
+  // What the halftime choice shows: the teams' real ratings, not today's hidden form.
+  const shown = [teamRatings(teams[0].lineup)!, teamRatings(teams[1].lineup)!] as const
   const score: [number, number] = [0, 0]
   const plans: [Plan, Plan] = ['balanced', 'balanced']
   const tally = new Map<Card, Tally>()
@@ -198,7 +222,7 @@ export function* playMatch(teams: [Team, Team], rng: Rng): Generator<MatchEvent,
     else yield play(`${lastName(o.cards.k)} misses the extra point`)
   }
 
-  while (period <= MAX_PERIODS) {
+  while (period <= maxPeriods) {
     const o = units[offense], d = units[offense === 0 ? 1 : 0]
     const oc = o.cards, dc = d.cards
 
@@ -360,7 +384,7 @@ export function* playMatch(teams: [Team, Team], rng: Rng): Generator<MatchEvent,
     // ---- The clock ----
     if (clock > 0) continue
     if (period === 4 && score[0] !== score[1]) break
-    if (period >= 5 && (score[0] !== score[1] || period === MAX_PERIODS)) break
+    if (period >= 5 && (score[0] !== score[1] || period === maxPeriods)) break
     if (period === 2) {
       period = 3
       clock = PERIOD
@@ -371,9 +395,9 @@ export function* playMatch(teams: [Team, Team], rng: Rng): Generator<MatchEvent,
           title: 'Halftime: pick your game plan',
           detail: `${score[0]}-${score[1]}. Your offense will lean on what you choose.`,
           options: [
-            { choice: 'air', label: 'Air it out', hint: `Passing ${Math.round(units[0].passing)} vs their coverage ${Math.round(units[1].coverage)}` },
+            { choice: 'air', label: 'Air it out', hint: `Your passing ${shown[0].passing} vs their pass defense ${shown[1].passDefense}` },
             { choice: 'balanced', label: 'Stay balanced', hint: 'Mix the run and the pass' },
-            { choice: 'ground', label: 'Pound the rock', hint: `Running ${Math.round(units[0].running)} vs their run defense ${Math.round(units[1].runStopping)}` },
+            { choice: 'ground', label: 'Pound the rock', hint: `Your rushing ${shown[0].rushing} vs their run defense ${shown[1].runDefense}` },
           ],
         },
         ...snap(),
@@ -387,7 +411,7 @@ export function* playMatch(teams: [Team, Team], rng: Rng): Generator<MatchEvent,
     } else if (period >= 4) {
       period++
       clock = OVERTIME
-      yield { kind: 'period', text: period === 5 ? 'Overtime! Next score wins' : 'Second overtime', ...snap() }
+      yield { kind: 'period', text: period === 5 ? 'Overtime! Next score wins' : `${ordinal(period - 4)} overtime`, ...snap() }
       offense = rng() < 0.5 ? 0 : 1
       kickoff()
     } else {
@@ -421,8 +445,10 @@ function mostValuable(cards: Units['cards'], tally: Map<Card, Tally>): MatchResu
 }
 
 /** Runs a whole match with the computer's choices standing in for the player's. For tests and balance. */
-export function simulate(teams: [Team, Team], rng: Rng, choose: (d: Decision) => Choice | undefined = () => undefined): MatchResult {
-  const game = playMatch(teams, rng)
+export function simulate(
+  teams: [Team, Team], rng: Rng, choose: (d: Decision) => Choice | undefined = () => undefined, options: { playoff?: boolean } = {},
+): MatchResult {
+  const game = playMatch(teams, rng, options)
   let step = game.next()
   while (!step.done) step = game.next(step.value.kind === 'decision' ? choose(step.value.decision) : undefined)
   return step.value

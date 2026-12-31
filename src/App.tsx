@@ -3,7 +3,7 @@ import { Coins } from './components/Coins'
 import { CollectionView } from './components/CollectionView'
 import { DailyReward } from './components/DailyReward'
 import { LineupView } from './components/LineupView'
-import { MatchView } from './components/MatchView'
+import { PlayView } from './components/PlayView'
 import { PackOpener } from './components/PackOpener'
 import { isMuted, setMuted } from './lib/sound'
 import { useGame } from './lib/useGame'
@@ -78,7 +78,16 @@ export default function App() {
           <LineupView save={save} onSetSlot={game.setSlot} onPickBest={game.pickBest} onOpenPacks={() => setView('packs')} />
         )}
         {view === 'play' && (
-          <MatchView save={save} onFinish={game.finishMatch} onGoToLineup={() => setView('lineup')} />
+          <PlayView
+            save={save}
+            onFinishMatch={game.finishMatch}
+            onEnterPlayoff={game.enterPlayoff}
+            onKickOffPlayoff={game.kickOffPlayoff}
+            onFinishPlayoffGame={game.finishPlayoffGame}
+            onForfeitPlayoff={game.forfeitPlayoff}
+            onAbandonPlayoff={game.abandonPlayoff}
+            onGoToLineup={() => setView('lineup')}
+          />
         )}
         {view === 'collection' && (
           <CollectionView
