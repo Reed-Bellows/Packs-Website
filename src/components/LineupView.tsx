@@ -51,7 +51,7 @@ export function LineupView({ save, onSetSlot, onPickBest, onOpenPacks }: Props) 
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-4 pb-16 sm:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-4 pb-16 sm:px-8">
       <h2 className="display mb-4 text-5xl">Your lineup</h2>
       <div className="lineup">
         <div className="lineup-field">

@@ -173,6 +173,8 @@
   .card-back { background: #cfd3c8; padding: 3.5%; box-shadow: 0 4px 14px #0008; }
   .card-back-inner { height: 100%; display: grid; place-items: center; border-radius: 3% / 2.2%; color: var(--color-flag); font-size: 40cqw; background: repeating-linear-gradient(115deg, #0c1f18 0 5cqw, #103024 5cqw 10cqw); }
   .card-back-inner i { font-style: normal; font-size: 0.6em; color: var(--color-chalk); }
+  /* Series One: yard lines and numbers, with the logo on the 50. */
+  .card-back[data-set='series-one'] .card-back-inner { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cg stroke='%23e9efe6' stroke-opacity='0.55' stroke-width='1.1'%3E%3Cpath d='M0 14H5M19 14H81M95 14H100'/%3E%3Cpath d='M0 42H5M19 42H81M95 42H100'/%3E%3Cpath d='M0 70H5M19 70H81M95 70H100'/%3E%3Cpath d='M0 98H5M19 98H81M95 98H100'/%3E%3Cpath d='M0 126H5M19 126H81M95 126H100'/%3E%3Cpath d='M24 19.6h3M73 19.6h3'/%3E%3Cpath d='M24 25.2h3M73 25.2h3'/%3E%3Cpath d='M24 30.799999999999997h3M73 30.799999999999997h3'/%3E%3Cpath d='M24 36.4h3M73 36.4h3'/%3E%3Cpath d='M24 47.6h3M73 47.6h3'/%3E%3Cpath d='M24 53.2h3M73 53.2h3'/%3E%3Cpath d='M24 58.8h3M73 58.8h3'/%3E%3Cpath d='M24 64.4h3M73 64.4h3'/%3E%3Cpath d='M24 75.6h3M73 75.6h3'/%3E%3Cpath d='M24 81.2h3M73 81.2h3'/%3E%3Cpath d='M24 86.8h3M73 86.8h3'/%3E%3Cpath d='M24 92.4h3M73 92.4h3'/%3E%3Cpath d='M24 103.6h3M73 103.6h3'/%3E%3Cpath d='M24 109.2h3M73 109.2h3'/%3E%3Cpath d='M24 114.8h3M73 114.8h3'/%3E%3Cpath d='M24 120.4h3M73 120.4h3'/%3E%3C/g%3E%3Cg fill='%23e9efe6' fill-opacity='0.6' font-family='Arial, Helvetica, sans-serif' font-weight='700' font-size='8.5' text-anchor='middle' dominant-baseline='central'%3E%3Ctext x='12' y='14' transform='rotate(-90 12 14)'%3E30%3C/text%3E%3Ctext x='88' y='14' transform='rotate(90 88 14)'%3E30%3C/text%3E%3Ctext x='12' y='42' transform='rotate(-90 12 42)'%3E40%3C/text%3E%3Ctext x='88' y='42' transform='rotate(90 88 42)'%3E40%3C/text%3E%3Ctext x='12' y='70' transform='rotate(-90 12 70)'%3E50%3C/text%3E%3Ctext x='88' y='70' transform='rotate(90 88 70)'%3E50%3C/text%3E%3Ctext x='12' y='98' transform='rotate(-90 12 98)'%3E40%3C/text%3E%3Ctext x='88' y='98' transform='rotate(90 88 98)'%3E40%3C/text%3E%3Ctext x='12' y='126' transform='rotate(-90 12 126)'%3E30%3C/text%3E%3Ctext x='88' y='126' transform='rotate(90 88 126)'%3E30%3C/text%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat, repeating-linear-gradient(115deg, #0c1f18 0 5cqw, #103024 5cqw 10cqw); }
 
   /* ---------- Card viewer: one card full screen, tap to turn it over ---------- */
   /* Only laid out while open: shown in the page for even a moment, focusing it would scroll there. */
@@ -269,7 +271,7 @@
     radial-gradient(ellipse 18% 88% at 48% 100%, #f2fbff 97%, transparent), radial-gradient(ellipse 14% 55% at 69% 100%, #f2fbff 97%, transparent),
     radial-gradient(ellipse 20% 100% at 92% 100%, #f2fbff 97%, transparent); }
   .card-back[data-set='frozen-field'] { background: #dff4ff; }
-  .card-back[data-set='frozen-field'] .card-back-inner { color: #bfeaff; background: repeating-linear-gradient(115deg, #0f3049 0 5cqw, #17425f 5cqw 10cqw); }
+  .card-back[data-set='frozen-field'] .card-back-inner { color: #bfeaff; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3Cg id='f' stroke='%23e8f7ff' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-15M0 -4.5l-4.5 -4.5M0 -4.5l4.5 -4.5M0 -8.5l-3.8 -3.8M0 -8.5l3.8 -3.8M0 -12l-2.2 -2.2M0 -12l2.2 -2.2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3Cpath d='M0 -2.6L2.25 -1.3V1.3L0 2.6L-2.25 1.3V-1.3Z'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' transform='translate(24 26) scale(1.7)' opacity='0.85'/%3E%3Cuse href='%23f' transform='translate(78 48) scale(1.15)' opacity='0.7'/%3E%3Cuse href='%23f' transform='translate(30 98) scale(1.35)' opacity='0.75'/%3E%3Cuse href='%23f' transform='translate(80 120) scale(1.8)' opacity='0.85'/%3E%3Cuse href='%23f' transform='translate(62 14) scale(0.75)' opacity='0.55'/%3E%3Cuse href='%23f' transform='translate(10 64) scale(0.8)' opacity='0.55'/%3E%3Cuse href='%23f' transform='translate(54 134) scale(0.7)' opacity='0.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat, repeating-linear-gradient(115deg, #0f3049 0 5cqw, #17425f 5cqw 10cqw); }
   .embers[data-set='frozen-field'] i { background: #fff; box-shadow: 0 0 8px 2px #9fdcff; animation-name: flurry; }
 
   /* ---------- Molten: cards ---------- */
@@ -285,10 +287,14 @@
   .card-back[data-set='molten'] { background: #2a1410; }
   .card-back[data-set='molten'] .card-back-inner { color: #ff8a2a; text-shadow: 0 0 4cqw #ff4d00; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff8a1f' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M0 78 L14 70 L22 76 L35 64 L41 70 M22 76 L26 90 L20 100'/%3E%3Cpath d='M100 70 L88 66 L80 74 L70 62 L62 66 M80 74 L84 88 L92 100'/%3E%3Cpath d='M0 22 L8 28 L6 38 M100 18 L92 26 L95 36'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(ellipse at 50% 120%, #5a1a08, transparent 60%), repeating-linear-gradient(115deg, #160b09 0 5cqw, #1f100c 5cqw 10cqw); }
   .embers[data-set='molten'] i { background: #ffc46b; box-shadow: 0 0 8px 3px #ff5a14; }
-  [data-charge='building'][data-effect='molten'] [data-big] .slot { animation: charge 2.6s ease-in both, shake 0.13s linear infinite; }
+  [data-charge='building'][data-effect='molten'] [data-big] .slot { animation: heat-rise 2.6s ease-in both, heat-wobble 0.3s ease-in-out infinite; }
   .card-boss[data-set='molten'] { box-shadow: 0 0 22cqw 2cqw #ff4d14; }
   .card-boss[data-set='molten'] .card-frame { animation: lava-flow 4s linear infinite; background: linear-gradient(#120504, #120504) padding-box, linear-gradient(160deg, #ffd36b, #ff5a14 20%, #3a0a04 35%, #ff7a1a 50%, #ffd36b 60%, #3a0a04 75%, #ff5a14 90%, #ffd36b) 0 0 / 100% 300% border-box; }
   .card-boss[data-set='molten'] .card-foil { opacity: 0.4; background: repeating-linear-gradient(115deg, #ff5a14 0%, #ffd36b 8%, #3a0a04 16%, #ff5a14 24%) var(--px, 50%) var(--py, 50%) / 300% 300%; }
+
+  /* ---------- Molten: Heat wave (Epic) ---------- */
+  .heat-wave { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #1a0503e3 calc(var(--r) * 2.6)); animation: overcharge-dim 3.2s linear both; }
+  .heat-wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* ---------- Frozen Field: Deep freeze (Epic) ---------- */
   .deep-freeze { position: fixed; inset: 0; z-index: 50; cursor: pointer; background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #03141fe0 calc(var(--r) * 2.6)); animation: overcharge-dim 3.2s linear both; }
@@ -310,6 +316,41 @@
   .whiteout-fog { inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 32%, rgb(176 216 236 / 0.35), rgb(205 232 245 / 0.96)); animation: clear-off 0.9s ease-in-out var(--at) both; }
   .whiteout-snow { inset: 0; width: 100%; height: 100%; }
   .whiteout .walkout-flash { background: radial-gradient(circle, #fff, #a9e4ff); }
+
+  /* ---------- Molten: Eruption (Legendary). Shares its text layout with the walkout. ---------- */
+  .eruption .walkout-scene { background: linear-gradient(#070202, #240804 55%, #4a1206); }
+  .eruption-world { inset: 0; animation: quake 0.13s linear 0.3s 10, quake 0.09s linear var(--at) 8; }
+  .eruption-world > * { position: absolute; }
+  .eruption-sky { inset: 0; background: radial-gradient(ellipse 60% 45% at 50% 52%, rgb(255 90 20 / 0.55), transparent 70%); opacity: 0.35; animation: heartbeat 0.6s ease-out 0.12s 2 both, sky-burn 0.5s ease-out var(--at) forwards; }
+  .eruption-volcano { left: 50%; bottom: 14%; width: min(125vw, 100vh); translate: -50% 0; }
+  .eruption-glow { opacity: 0.5; transform-box: fill-box; transform-origin: 50% 50%; animation: crater-pulse 0.5s ease-in-out infinite alternate, crater-blow 0.6s ease-out var(--at) forwards; }
+  .eruption-streams path { stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px #ff5a00); animation: lava-run 1.4s ease-in calc(var(--at) + 150ms) forwards; }
+  .eruption-canvas { inset: 0; width: 100%; height: 100%; }
+  .eruption-player { left: 50%; bottom: 4%; width: min(76vw, 50vh); translate: -50% 0; filter: drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 26px #ff5a14); animation: lava-rise 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--at) both; }
+  .eruption-pool { left: -10%; right: -10%; bottom: -6%; height: 20%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: radial-gradient(ellipse 50% 70% at 50% 20%, #ffd36b, #ff6a14 35%, #9a2208 75%, #3a0a04); box-shadow: 0 0 60px 20px rgb(255 90 20 / 0.55); animation: lava-glow 1.2s ease-in-out infinite alternate; }
+  .eruption .walkout-pos { z-index: 2; top: 5%; font-size: min(46vw, 34vh); color: transparent; background: linear-gradient(#fff6c8 10%, #ffb347 45%, #ff4d14 75%, #b11a06); background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0 0 0.12em rgb(255 90 20 / 0.8)); }
+  .eruption .walkout-team { z-index: 2; bottom: 6%; font-size: min(14vw, 12vh); }
+  .eruption .walkout-skip { z-index: 2; color: #2a0a04; font-weight: 600; }
+  .eruption .walkout-flash { background: radial-gradient(circle, #fff6c8, #ff7a1a); }
+
+  /* ---------- Molten: The forge (Boss). Shares its layout with the walkout and the other Boss animations. ---------- */
+  .forge-scene { background: radial-gradient(ellipse at 50% 60%, #2a0a05, #070101 70%); }
+  .forge-huff { inset: 0; background: radial-gradient(circle at 50% 65%, rgb(255 90 30 / 0.55), transparent 60%); opacity: 0; animation: heartbeat 0.5s ease-out var(--at) both; }
+  .forge-world { inset: 0; animation: quake 0.16s linear var(--s1), quake 0.16s linear var(--s2), quake 0.22s linear var(--s3); }
+  .forge-world > * { position: absolute; }
+  .forge-mould { left: 50%; top: 9vh; height: min(58vh, 81vw); aspect-ratio: 5 / 7; translate: -50% 0; border: min(1.6vh, 2.2vw) solid #2b2d31; border-radius: 5% / 3.6%; background: radial-gradient(ellipse at 50% 40%, #1d1412, #0b0807); box-shadow: inset 0 0 3vh #000, 0 0 0 2px #45484f, 0 0 40px 6px rgb(255 90 30 / 0.25); animation: fade-in 0.5s ease-out 0.3s both; }
+  .forge-mould > * { position: absolute; }
+  .forge-stream { left: 50%; top: -100vh; bottom: 2%; width: 7%; translate: -50% 0; border-radius: 999px; background: linear-gradient(90deg, #ff6a14, #ffe9a0 45%, #ff6a14); box-shadow: 0 0 14px 4px #ff5a14; clip-path: inset(0 0 100% 0); animation: forge-pour calc(var(--filled) - var(--pour) + 200ms) linear var(--pour) both; }
+  .forge-metal { inset: 0; border-radius: 3% / 2%; background: linear-gradient(170deg, #ffe9a0, #ff8a2a 30%, #ff5a14 55%, #ffb347 75%, #ff6a14) 0 0 / 100% 300%; box-shadow: inset 0 0 2vh #ffe9a0; clip-path: inset(100% 0 0 0); animation: forge-fill calc(var(--filled) - var(--pour) - 100ms) ease-out calc(var(--pour) + 150ms) both, lava-flow 3s linear infinite; }
+  .forge-steel { inset: 0; border-radius: 3% / 2%; opacity: 0; background: radial-gradient(ellipse at 50% 35%, #4a4e57, #1c1e23 75%); box-shadow: inset 0 0 3vh rgb(255 51 68 / 0.6); animation: fade-in-hold 0.9s ease-in-out var(--cool) forwards; }
+  .forge-player { left: 8%; right: 8%; bottom: 0; opacity: 0; animation: forge-reveal 0.9s ease-out var(--cool) forwards; }
+  .forge-overall { left: 6%; top: 3%; display: flex; flex-direction: column; align-items: center; font-size: min(16vh, 22vw); line-height: 0.85; color: #3a0d05; text-shadow: 0 0 0.08em #ffd36b; animation: stamp 0.18s ease-out var(--at) both, stamp-cool 0.9s ease-in-out var(--cool) forwards; }
+  .forge-overall small { font-size: 0.38em; }
+  .forge-mark { right: 7%; top: 5%; width: 24%; color: #3a0d05; filter: drop-shadow(0 0 0.4vh #ffd36b); animation: stamp 0.18s ease-out var(--at) both, stamp-cool 0.9s ease-in-out var(--cool) forwards; }
+  .forge-hammer { left: 51%; top: calc(9vh + min(58vh, 81vw) / 2 - min(60vw, 46vh) / 8); width: min(60vw, 46vh); transform-origin: 96% 50%; rotate: 55deg; opacity: 0; filter: drop-shadow(0 1vh 1.5vh #000c); animation: fade-in-hold 0.3s ease-out calc(var(--s1) - 800ms) forwards, hammer-swing 0.45s linear calc(var(--s1) - 300ms) 3 both, hammer-away 0.5s ease-in var(--cool) forwards; }
+  .forge-canvas { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .forge-name { bottom: 9%; }
+  .forge .walkout-skip { z-index: 3; bottom: 3vh; }
 
   /* ---------- Series One: Stadium walkout (Legendary) ---------- */
   .walkout { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
@@ -339,22 +380,29 @@
   .walkout-skip { left: 0; right: 0; bottom: 1.2rem; text-align: center; color: rgb(243 240 228 / 0.75); }
   .walkout-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #fffbe6, #ffd45c); opacity: 0; animation: gold-flash 0.65s ease-out var(--at) both; }
 
-  /* ---------- Series One: Boss entrance (Boss). Shares its layout with the walkout. ---------- */
-  .boss-scene { background: radial-gradient(ellipse at 50% 80%, #2a0207, #050001 70%); }
-  .boss-scene { animation: fade-in 0.35s ease-out both, quake 0.5s linear 1.75s 3, cut 0.15s linear var(--at) forwards; }
-  .boss-beat { inset: 0; background: radial-gradient(circle at 50% 55%, rgb(255 51 68 / 0.5), transparent 55%); opacity: 0; animation: heartbeat 0.45s ease-out var(--at) both; }
-  .boss-stripe { left: -10%; right: -10%; height: 9vh; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-size: 5.5vh; color: #140306; background: repeating-linear-gradient(135deg, #ff3344 0 3vh, #ff7a3d 3vh 6vh); animation: fade-in 0.2s ease-out var(--at) both; }
-  .boss-stripe span { animation: ticker 6s linear infinite; }
-  .boss-stripe-top { top: 4vh; rotate: -3deg; }
-  .boss-stripe-bottom { bottom: 4vh; rotate: 3deg; }
-  .boss-stripe-bottom span { animation-direction: reverse; }
+  /* ---------- Series One: Thunderstrike (Boss). Shares its layout with the walkout; .boss-overall and .boss-name are shared by every Boss. ---------- */
+  .thunder-scene { background: linear-gradient(#05070b, #0d131b 55%, #10161c); animation: fade-in 0.35s ease-out both, quake 0.09s linear var(--strike) 9, cut 0.15s linear var(--at) forwards; }
+  .thunder-clouds { inset: -10% -20% 45%; }
+  .thunder-clouds i { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 40% at 20% 40%, #2a3340, transparent), radial-gradient(ellipse 35% 45% at 55% 30%, #232b36, transparent), radial-gradient(ellipse 30% 40% at 85% 45%, #2a3340, transparent); animation: smoke 7s ease-in-out infinite alternate; }
+  .thunder-clouds i:nth-child(2) { scale: -1 1; opacity: 0.7; animation-duration: 9s; }
+  .thunder-charge { left: 20%; right: 20%; top: -10%; height: 50%; background: radial-gradient(ellipse 50% 50% at 50% 40%, rgb(255 51 68 / 0.7), transparent); opacity: 0; animation: charge-clouds 0.8s ease-in var(--at) forwards, cut 0.3s linear var(--strike) forwards; }
+  .thunder-stadium { left: 0; right: 0; bottom: 22%; width: 100%; height: 26%; }
+  .thunder-lamps { opacity: 0; filter: drop-shadow(0 0 4px #ff3344); animation: fade-in-hold 0.2s linear calc(var(--at) + 300ms) forwards; }
+  .thunder-field { left: -10%; right: -10%; bottom: 0; height: 24%; background: linear-gradient(#0c1a12, #050b08); }
+  .thunder-scorch { left: 50%; bottom: 10%; width: min(70vw, 50vh); height: min(12vw, 9vh); translate: -50% 50%; border-radius: 50%; background: radial-gradient(ellipse, #000 30%, #3a0508 55%, rgb(255 51 68 / 0.6) 68%, transparent 72%); opacity: 0; animation: fade-in-hold 0.1s linear var(--at) forwards, lava-glow 0.6s ease-in-out calc(var(--at) + 100ms) infinite alternate; }
+  .thunder-player { left: 50%; bottom: 10%; width: min(72vw, 50vh); translate: -50% 0; opacity: 0; filter: brightness(0.12) drop-shadow(0 0 4px #ff3344) drop-shadow(0 0 30px #ff3344aa); animation: fade-in-hold 0.25s ease-out var(--at) forwards; }
+  .thunder-smoke { left: 25%; right: 25%; bottom: 8%; height: 40%; opacity: 0; animation: fade-in-hold 1s ease-out var(--at) forwards; }
+  .thunder-smoke i { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 50% at 35% 70%, rgb(120 110 110 / 0.3), transparent), radial-gradient(ellipse 30% 45% at 65% 75%, rgb(120 110 110 / 0.25), transparent); animation: smoke 4s ease-in-out infinite alternate; }
+  .thunder-smoke i:nth-child(2) { scale: -1 1; animation-duration: 5s; }
+  .thunder-canvas { inset: 0; width: 100%; height: 100%; }
+  .thunder-overall { z-index: 2; }
+  .thunderstrike .boss-name { z-index: 2; }
+  .thunderstrike .walkout-skip { z-index: 3; bottom: 3vh; }
   .boss-overall { left: 0; right: 0; top: 13%; display: flex; align-items: flex-start; justify-content: center; gap: 0.08em; font-size: min(48vw, 42vh); color: var(--rarity); text-shadow: 0 0 0.12em #ff3344, 0 0 0.4em #ff334488; animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
   .boss-overall small { margin-top: 0.12em; font-size: 0.28em; color: #fff1f1; }
-  .boss-player { left: 50%; bottom: 8%; width: min(72vw, 50vh); translate: -50% 0; filter: brightness(0.12) drop-shadow(0 0 4px #ff3344) drop-shadow(0 0 30px #ff3344aa); animation: rise 1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--at) both; }
   .boss-name { z-index: 2; left: 0; right: 0; bottom: 15%; display: flex; align-items: center; justify-content: center; gap: 0.25em; text-align: left; font-size: min(14vw, 13vh); text-shadow: 0 0.04em 0.25em #000, 0 0 0.6em #000; animation: slam-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--at) both; }
   .boss-name span { display: flex; flex-direction: column; }
   .boss-name small { font-size: 0.4em; color: var(--rarity); }
-  .boss-entrance .walkout-skip { z-index: 3; bottom: 14vh; }
   .boss-flash { background: radial-gradient(circle, #fff, #ff3344); }
 
   /* ---------- Frozen Field: Special delivery (Boss). Christmas all year. ---------- */
@@ -395,11 +443,11 @@
   .row .embers[data-rarity='boss'][data-set='frozen-field'] i:nth-child(3n + 2) { background: #ffcf3d; box-shadow: 0 0 8px 2px #ffcf3d; }
 
   /* ---------- Lineup ---------- */
-  .lineup { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.5rem; align-items: start; }
+  .lineup { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 1.25rem; align-items: start; }
   .lineup-field { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.1rem 1.25rem 1.5rem; border-radius: 12px; background:
     repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), rgb(243 240 228 / 0.16) calc(20% - 2px) 20%),
     repeating-linear-gradient(90deg, #12382a 0 20%, #0f3125 20% 40%); }
-  .lineup-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
+  .lineup-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; }
   .lineup-slot { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; text-align: inherit; transition: transform 0.15s; }
   .lineup-slot:hover { transform: translateY(-5px); }
   .lineup-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; font-size: 2.75rem; color: rgb(243 240 228 / 0.75); background: #08110e80; border: 2px dashed rgb(243 240 228 / 0.45); border-radius: 8px; }
@@ -547,6 +595,35 @@
 @keyframes gold-flash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 55% { transform: translate(10px, -130px) scale(0.8); } 100% { opacity: 0; transform: translate(-8px, -270px) scale(0.2); } }
 @keyframes overcharge-dim { from { opacity: 0; } 10%, 82% { opacity: 1; } to { opacity: 0.4; } }
+/* The card swells and glows hotter while the heat wave builds; --amp drives heat-wobble. */
+@keyframes heat-rise {
+  from { --amp: 0.3; scale: 1; box-shadow: 0 0 0 2px #ff5a14; }
+  to { --amp: 3; scale: 1.06; box-shadow: 0 0 0 4px #fff1b0, 0 0 70px 26px #ff5a14; }
+}
+/* A slow, rippling sway, like air above a fire. */
+@keyframes heat-wobble {
+  0%, 100% { transform: skewX(0deg) translateY(0); }
+  25% { transform: skewX(calc(var(--amp) * 0.6deg)) translateY(calc(var(--amp) * -0.5px)); }
+  75% { transform: skewX(calc(var(--amp) * -0.6deg)) translateY(calc(var(--amp) * 0.5px)); }
+}
+@keyframes sky-burn { to { opacity: 1; } }
+@keyframes crater-pulse { to { opacity: 0.85; } }
+@keyframes crater-blow { to { opacity: 1; scale: 2.4; } }
+@keyframes lava-run { to { stroke-dashoffset: 0; } }
+@keyframes lava-rise { from { opacity: 0; transform: translateY(65%); filter: brightness(4) drop-shadow(0 0 30px #ff5a14); } 35% { opacity: 1; } }
+@keyframes forge-pour { 0% { clip-path: inset(0 0 100% 0); } 18%, 82% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(100% 0 0 0); } }
+@keyframes forge-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fade-in-hold { to { opacity: 1; } }
+@keyframes forge-reveal {
+  from { opacity: 0; filter: brightness(4) sepia(1) saturate(4); }
+  to { opacity: 1; filter: brightness(0.12) drop-shadow(0 0 4px #ff3344) drop-shadow(0 0 22px #ff3344aa); }
+}
+@keyframes stamp { from { opacity: 0; transform: scale(1.7); } 60% { opacity: 1; transform: scale(0.94); } }
+@keyframes stamp-cool { to { color: #ff3344; text-shadow: 0 0 0.1em #ff3344, 0 0 0.3em #ff334488; filter: drop-shadow(0 0 0.6vh #ff3344); } }
+/* The hammer lands 300ms in, so its swing starts 300ms before each strike. */
+@keyframes hammer-swing { 0% { rotate: 55deg; animation-timing-function: ease-in; } 66% { rotate: 0deg; } 74% { rotate: 7deg; } 100% { rotate: 55deg; } }
+@keyframes hammer-away { to { translate: 60vw -60vh; } }
+@keyframes charge-clouds { to { opacity: 1; } }
 @keyframes lava-glow { from { opacity: 0.55; } to { opacity: 1; } }
 @keyframes lava-flow { to { background-position: 0 0, 0 -300%; } }
 @keyframes viewer-in { from { opacity: 0; transform: scale(0.6); } }
